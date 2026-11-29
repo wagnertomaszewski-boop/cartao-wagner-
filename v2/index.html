@@ -271,6 +271,19 @@ body{background:#e9eff6}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
+<style>
+#home .resultado-fotos{grid-column:1/-1;background:#fff;border:1px solid #dce8f4;border-radius:20px;padding:16px;box-shadow:0 8px 20px rgba(18,58,100,.09)}
+.resultado-fotos header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#143657;font-size:.88rem;font-weight:700}
+.resultado-fotos .resultado-situacao{background:#e4f5eb;color:#13613c;padding:5px 10px;border-radius:20px}
+.resultado-fotos h2{font-size:clamp(1.05rem,4vw,1.35rem);margin:10px 0 4px;color:#102b51}
+.resultado-fotos p{font-size:.9rem;line-height:1.45;color:#425c74;margin:0 0 12px}
+.resultado-fotos .comparacao{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.resultado-fotos .comparacao a{display:block;position:relative;overflow:hidden;border-radius:12px;background:#eaf2fa;color:white}
+.resultado-fotos .comparacao img{display:block;width:100%;aspect-ratio:1.2;object-fit:cover}
+.resultado-fotos .comparacao span{position:absolute;bottom:6px;left:6px;background:#113552;color:#fff;padding:4px 8px;border-radius:7px;font-size:.8rem;font-weight:700}
+.resultado-fotos .resultado-link{min-height:44px;padding:0 4px;color:#075898;background:none;border:0;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.resultado-fotos :is(a,button):focus-visible{outline:3px solid #0878dc;outline-offset:2px}
+</style>
 </head>
 <body>
 <div id="mandatoV2Splash" role="status" aria-label="Abrindo Mandato em Ação">
@@ -307,6 +320,16 @@ body{background:#e9eff6}
       <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.4 16.4 5 5"/></svg></div>
       <div class="tile-copy"><strong>Acompanhar protocolo</strong><span>Consulte o andamento da sua solicitação.</span></div>
     </button>
+    <section class="resultado-fotos" aria-labelledby="resultado-parada-titulo">
+      <header><span>Antes e depois</span><span class="resultado-situacao">Pedido atendido</span></header>
+      <h2 id="resultado-parada-titulo">Roçada no entorno de parada de ônibus</h2>
+      <p>Interior de Cristal · Pedido de Providência nº 12/2022</p>
+      <div class="comparacao">
+        <a href="./parada-12-2022-antes.webp" target="_blank" rel="noopener" aria-label="Ampliar foto de antes"><img src="./parada-12-2022-antes.webp" alt="Vegetação alta ao redor da parada" width="546" height="498" loading="lazy" decoding="async"><span>Antes</span></a>
+        <a href="./parada-12-2022-depois.webp" target="_blank" rel="noopener" aria-label="Ampliar foto de depois"><img src="./parada-12-2022-depois.webp" alt="Vegetação cortada ao redor da mesma parada" width="546" height="478" loading="lazy" decoding="async"><span>Depois</span></a>
+      </div>
+      <button class="resultado-link" type="button" onclick="go('pedidosProvidencias')">Ver pedidos de providências <span aria-hidden="true">›</span></button>
+    </section>
     <button type="button" class="tile tile--white tile--projects tile--compact" onclick="go('projetos')">
       <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="13" height="16" rx="2"/><path d="M9 7h7M9 11h7M9 15h5"/><path d="M6 7H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h10"/></svg></div>
       <div class="tile-copy"><strong>Projetos e ações</strong><span>Leis, emendas e ações do mandato.</span></div>
