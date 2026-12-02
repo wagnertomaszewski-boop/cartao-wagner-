@@ -1,0 +1,7 @@
+{
+  "name": "intecapp-ia-legislativa-demo",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node servidor.mjs", "test": "node --test" },
+  "dependencies": { "docx": "9.6.1" }
+}
