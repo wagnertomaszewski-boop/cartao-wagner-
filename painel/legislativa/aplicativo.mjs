@@ -73,6 +73,9 @@ function abrir(doc) {
   $('edicao').hidden = false;
   $('titulo').textContent = doc.tipo;
   $('estado').textContent = doc.estado + ' · ' + doc.solicitacao;
+  $('origemMinuta').hidden = !doc.revisoes[0]?.origem;
+  $('origemMinuta').textContent = doc.revisoes[0]?.origem === 'ia'
+    ? 'Minuta inicial gerada por IA local.' : 'Minuta inicial baseada em modelo textual, sem IA.';
   $('previaTipo').textContent = doc.tipo.toLocaleUpperCase('pt-BR');
   $('editor').hidden = !editavel;
   $('minuta').value = doc.revisoes.at(-1)?.texto ?? '';
@@ -173,9 +176,8 @@ async function carregar() {
   $('assunto').textContent = amostra.assunto;
   $('descricao').textContent = amostra.descricao;
   $('origem').textContent = amostra.id + ' · ' + amostra.localidade;
-  $('instrucoes').disabled = !ia;
   $('modo').textContent = ia ? 'Geração com modelo local. Revise e confira os fatos.' :
-    'Modo demonstração com texto de exemplo. Instruções livres exigem um modelo local.';
+    'IA indisponível nesta homologação. O modelo textual não interpreta instruções livres.';
   listar();
   if (location.pathname === '/painel/solicitacoes/DEMO-001/legislativa') {
     $('solicitacao').open = true;
@@ -193,20 +195,32 @@ $('abrir').onclick = () => {
   $('criacao').hidden = false;
   $('tipo').focus();
 };
-$('gerar').onclick = acao(async () => {
-  const dados = { solicitacao: amostra.id, tipo: $('tipo').value, instrucoes: $('instrucoes').value };
-  const { minuta } = await api('/api/minuta', dados);
-  atualizar(await api('/api/documentos', { solicitacao: amostra.id, tipo: dados.tipo, minuta }));
+async function gerarMinuta(modo) {
+  const dados = { solicitacao: amostra.id, tipo: $('tipo').value, modo };
+  if (modo === 'ia') dados.instrucoes = $('instrucoes').value;
+  const { minuta, origem } = await api('/api/minuta', dados);
+  atualizar(await api('/api/documentos', { solicitacao: amostra.id, tipo: dados.tipo, minuta, origem }));
   $('criacao').hidden = true;
   $('minuta').focus();
-});
+}
+$('gerar').onclick = acao(() => gerarMinuta('ia'));
+$('modeloTextual').onclick = acao(() => gerarMinuta('modelo-textual'));
 $('melhorar').onclick = acao(async () => {
   if (!$('ajustes').value.trim()) throw Error('Descreva a melhoria desejada.');
-  const { minuta } = await api('/api/minuta', { solicitacao: atual.solicitacao, tipo: atual.tipo, instrucoes: $('ajustes').value, anterior: $('minuta').value });
+  const anterior = $('minuta').value;
+  const { minuta } = await api('/api/minuta', { solicitacao: atual.solicitacao, tipo: atual.tipo, instrucoes: $('ajustes').value, anterior });
+  if ($('minuta').value !== anterior) throw Error('A minuta foi editada durante a geração. Suas alterações foram mantidas.');
+  if (anterior !== atual.revisoes.at(-1)?.texto) await alterar('versao', { texto: anterior, revisado: false });
   $('minuta').value = minuta;
   $('minuta').dispatchEvent(new Event('input'));
 });
-$('minuta').oninput = () => { $('li').checked = false; $('revisar').disabled = true; previa(); };
+$('minuta').oninput = () => {
+  $('li').checked = false;
+  $('revisar').disabled = true;
+  wordPreparado = null;
+  for (const id of ['docx', 'prepararWord', 'compartilharWord', 'ajudaWord', 'proximo']) $(id).hidden = true;
+  previa();
+};
 $('li').onchange = () => { $('revisar').disabled = !$('li').checked; };
 $('conferi').onchange = () => { $('confirmar').disabled = !$('conferi').checked; };
 const alterar = async (operacao, dados) => atualizar(await api(url(operacao), { revisao: atual.revisao, ...dados }));

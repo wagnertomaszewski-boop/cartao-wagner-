@@ -21,7 +21,7 @@
     <p id="descricao"></p>
     <p id="origem"></p>
     <p>Status da solicitação: Recebida</p>
-    <button id="abrir" type="button">Gerar documento com IA</button>
+    <button id="abrir" type="button">Preparar minuta legislativa</button>
   </details>
   <section class="cartao" id="criacao" hidden>
     <h2>Nova minuta</h2>
@@ -30,11 +30,13 @@
     </label>
     <label>Instruções para a IA <textarea id="instrucoes" maxlength="1000" rows="3" placeholder="Ex.: pergunte sobre o cronograma e os serviços já executados"></textarea></label>
     <p id="modo"></p>
-    <button type="button" id="gerar">Gerar sugestão</button>
+    <button type="button" id="gerar">Gerar com IA</button>
+    <button type="button" id="modeloTextual">Usar modelo textual sem IA</button>
   </section>
   <section class="cartao" id="edicao" hidden>
     <h2 id="titulo"></h2>
     <p id="estado"></p>
+    <p id="origemMinuta" hidden></p>
     <div id="editor">
       <label>Texto da minuta <textarea id="minuta" maxlength="9000" rows="12"></textarea></label>
       <label id="ajustesCampo">Instruções de melhoria <textarea id="ajustes" maxlength="1000" rows="3"></textarea></label>

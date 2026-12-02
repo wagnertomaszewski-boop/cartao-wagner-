@@ -45,10 +45,14 @@ for (const visivel of [false, true]) {
     assert.match(login.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/);
     assert.equal((await api('/api/minuta', { ...entrada, solicitacao: '2026-000046' })).status, 400);
     assert.equal((await api('/api/minuta', { ...entrada, instrucoes: 'Mude o prazo' })).status, 503);
-    const { minuta } = await (await api('/api/minuta', entrada)).json();
+    const modelo = await api('/api/minuta', { ...entrada, modo: 'modelo-textual' });
+    const { minuta, origem } = await modelo.json();
+    assert.equal(origem, 'modelo-textual');
+    assert.equal((await api('/api/minuta', { ...entrada, modo: 'modelo-textual', instrucoes: 'Pergunte sobre o cronograma' })).status, 400);
     assert.match(minuta, /cronograma previsto/);
     assert.doesNotMatch(minuta, /artigo|n[º°]/i);
-    let doc = await (await api('/api/documentos', { ...entrada, minuta })).json();
+    let doc = await (await api('/api/documentos', { ...entrada, minuta, origem })).json();
+    assert.equal(doc.revisoes[0].origem, 'modelo-textual');
     const rota = '/api/documentos/' + doc.id + '/';
     const alterar = async (acao, dados, status = 200) => {
       const resposta = await api(rota + acao, { revisao: doc.revisao, ...dados });
@@ -158,4 +162,32 @@ test('homologação restringe origem e exige sessão para abrir dados fictícios
   assert.ok(cookie.includes('HttpOnly; SameSite=Strict; Path=/; Secure'));
   const resposta = await chamar('/api/pdf-exemplo', { headers: { Cookie: cookie.split(';')[0] } });
   assert.deepEqual(resposta.corpo, pdfFicticio());
+});
+
+test('envia a demanda fictícia e a instrução ao provedor de IA e identifica a origem', async t => {
+  const diretorio = await mkdtemp(join(tmpdir(), 'teste-minuta-ia-'));
+  const { server, url, senha } = await iniciar({ diretorio, modeloLocal: 'modelo-teste' });
+  t.after(async () => { await new Promise(ok => server.close(ok)); await rm(diretorio, { recursive: true }); });
+  const fetchOriginal = globalThis.fetch;
+  const instrucoes = 'Pergunte pelo cronograma e pelos serviços executados.';
+  let prompts = [];
+  t.mock.method(globalThis, 'fetch', async (destino, opcoes) => {
+    if (destino !== 'http://127.0.0.1:11434/api/chat') return fetchOriginal(destino, opcoes);
+    const corpo = JSON.parse(opcoes.body);
+    prompts = corpo.messages;
+    return Response.json({ message: { content: 'Solicito informações sobre o cronograma e os serviços executados, se houver.' } });
+  });
+  const headers = { Origin: url, 'Content-Type': 'application/json' };
+  const login = await fetch(url + '/api/entrar', { method: 'POST', headers, body: JSON.stringify({ senha }) });
+  const resposta = await fetch(url + '/api/minuta', {
+    method: 'POST',
+    headers: { ...headers, Cookie: login.headers.get('set-cookie').split(';')[0] },
+    body: JSON.stringify({ solicitacao: amostra.id, tipo: tipos[1], modo: 'ia', instrucoes })
+  });
+  assert.equal(resposta.status, 200);
+  assert.equal((await resposta.json()).origem, 'ia');
+  const entrada = JSON.parse(prompts[1].content);
+  assert.deepEqual(entrada.demandaFicticia, amostra);
+  assert.equal(entrada.instrucoes, instrucoes);
+  assert.match(prompts[0].content, /nunca fatos adicionais/);
 });

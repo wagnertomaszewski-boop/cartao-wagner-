@@ -264,23 +264,27 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
         if (entrada.solicitacao !== amostra.id || !tipos.includes(entrada.tipo)) throw new Erro(400, 'Selecione a demanda fictícia e o tipo.');
         const instrucoes = texto(entrada.instrucoes ?? '', 1000, false);
         const anterior = texto(entrada.anterior ?? '', 9000, false);
-        if (!modeloLocal && (instrucoes || anterior)) throw new Erro(503, 'Instruções livres e melhorias exigem um modelo local habilitado.');
-        if (modeloLocal && ativos.has('modelo')) throw new Erro(409, 'Já existe uma geração em andamento.');
+        const modo = entrada.modo ?? (modeloLocal || instrucoes || anterior ? 'ia' : 'modelo-textual');
+        if (!['ia', 'modelo-textual'].includes(modo)) throw new Erro(400, 'Escolha IA ou modelo textual.');
+        if (modo === 'modelo-textual' && (instrucoes || anterior)) throw new Erro(400, 'O modelo textual não interpreta instruções livres.');
+        if (modo === 'ia' && !modeloLocal) throw new Erro(503, 'IA indisponível nesta homologação. Você pode escolher o modelo textual.');
+        if (modo === 'ia' && ativos.has('modelo')) throw new Erro(409, 'Já existe uma geração em andamento.');
         let minuta = sugestaoLocal(entrada.tipo);
-        if (modeloLocal) {
+        if (modo === 'ia') {
           ativos.add('modelo');
           try { minuta = await inferir({ modelo: modeloLocal, tipo: entrada.tipo, instrucoes, anterior }); }
           catch { throw new Erro(503, 'O modelo local está indisponível.'); }
           finally { ativos.delete('modelo'); }
         }
-        return enviar(200, { minuta });
+        return enviar(200, { minuta, origem: modo });
       }
       if (req.method === 'POST' && rota === '/api/documentos') {
         const entrada = await json(req);
         if (entrada.solicitacao !== amostra.id || !tipos.includes(entrada.tipo)) throw new Erro(400, 'Selecione a demanda fictícia e o tipo.');
         if (db.prepare('SELECT count(*) AS total FROM documentos').get().total >= 30) throw new Erro(409, 'Limite de 30 documentos na demonstração.');
         const doc = { id: randomUUID(), solicitacao: amostra.id, assunto: amostra.assunto, tipo: entrada.tipo,
-          criado: new Date().toISOString(), estado: 'Minuta gerada', revisoes: [{ texto: texto(entrada.minuta, 9000), data: new Date().toISOString() }], numero: '' };
+          criado: new Date().toISOString(), estado: 'Minuta gerada', revisoes: [{ texto: texto(entrada.minuta, 9000), data: new Date().toISOString(),
+            origem: ['ia', 'modelo-textual'].includes(entrada.origem) ? entrada.origem : undefined }], numero: '' };
         registrar(doc, 'criado');
         return enviar(201, doc);
       }
