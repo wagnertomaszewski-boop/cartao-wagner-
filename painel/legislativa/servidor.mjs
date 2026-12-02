@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { pdfFicticio } from './pdf-ficticio.mjs';
 import { amostra, tipos, sugestaoLocal, comparar } from './modelo.mjs';
 
 const executar = promisify(execFile);
@@ -15,6 +16,8 @@ const require = createRequire(import.meta.url);
 const limitePdf = 5 * 1024 * 1024;
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/painel/', ['index.html', 'text/html; charset=utf-8']],
+  ['/painel/solicitacoes/DEMO-001/legislativa', ['index.html', 'text/html; charset=utf-8']],
   ['/aplicativo.mjs', ['aplicativo.mjs', 'text/javascript; charset=utf-8']],
   ['/estilo.css', ['estilo.css', 'text/css; charset=utf-8']]
 ]);
@@ -127,7 +130,14 @@ async function inferir({ modelo, tipo, instrucoes, anterior }) {
   return texto((await resposta.json()).message?.content, 9000);
 }
 
-export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
+export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHospedada, codigoHospedado }) {
+  let publico;
+  if (origemHospedada || codigoHospedado) {
+    publico = new URL(origemHospedada);
+    if (publico.protocol !== 'https:' || publico.origin !== origemHospedada || !/^[a-f0-9]{32,64}$/.test(codigoHospedado ?? '') || modeloLocal) {
+      throw Error('Configuração inválida da homologação isolada.');
+    }
+  }
   // Somente modelos locais sem sufixo de serviço remoto. A instalação do Ollama é externa ao Painel.
   if (modeloLocal && (!/^[a-z0-9._-]+(?::[a-z0-9._-]+)?$/i.test(modeloLocal) || /cloud/i.test(modeloLocal))) {
     throw new Error('Informe um modelo instalado localmente.');
@@ -145,7 +155,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
     CREATE TABLE IF NOT EXISTS paginas (id TEXT REFERENCES pdfs(id), pagina INTEGER, imagem BLOB, PRIMARY KEY(id,pagina));
     CREATE TABLE IF NOT EXISTS auditoria (id TEXT, data TEXT, acao TEXT, ator TEXT);
   `);
-  const senha = randomBytes(24).toString('hex');
+  const senha = codigoHospedado ?? randomBytes(24).toString('hex');
   const sessao = randomBytes(24).toString('hex');
   const ativos = new Set();
   const igual = (a, b) => typeof a === 'string' && a.length === b.length &&
@@ -171,8 +181,8 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
   };
 
   const server = createServer(async (req, res) => {
-    const host = '127.0.0.1:' + server.address().port;
-    const origem = 'http://' + host;
+    const host = publico?.host ?? '127.0.0.1:' + server.address().port;
+    const origem = publico?.origin ?? 'http://' + host;
     const enviar = (status, dados, tipo = 'application/json; charset=utf-8') => {
       res.writeHead(status, { 'Content-Type': tipo });
       res.end(tipo.startsWith('application/json') ? JSON.stringify(dados) : dados);
@@ -182,8 +192,9 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
     try {
-      if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origem)) throw new Erro(403, 'Origem inválida.');
       const rota = new URL(req.url, origem).pathname;
+      if ((req.method === 'GET' || req.method === 'HEAD') && rota === '/saude') return enviar(200, { ok: true });
+      if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origem)) throw new Erro(403, 'Origem inválida.');
       if (req.method === 'GET' && assets.has(rota)) {
         const [arquivo, tipo] = assets.get(rota);
         return enviar(200, await readFile(new URL(arquivo, import.meta.url)), tipo);
@@ -193,11 +204,15 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
       }
       if (req.method === 'POST' && rota === '/api/entrar') {
         if (!igual((await json(req)).senha, senha)) throw new Erro(401, 'Código inválido.');
-        res.setHeader('Set-Cookie', 'intecapp_demo=' + sessao + '; HttpOnly; SameSite=Strict; Path=/');
+        res.setHeader('Set-Cookie', 'intecapp_demo=' + sessao + '; HttpOnly; SameSite=Strict; Path=/' + (publico ? '; Secure' : ''));
         return enviar(200, { ok: true });
       }
       const cookie = req.headers.cookie?.split(/;\s*/).find(x => x.startsWith('intecapp_demo='))?.slice(14);
       if (!igual(cookie, sessao)) throw new Erro(401, 'Entre com o código da demonstração.');
+      if (req.method === 'GET' && rota === '/api/pdf-exemplo') {
+        res.setHeader('Content-Disposition', 'attachment; filename="exemplo-ficticio-assessoria.pdf"');
+        return enviar(200, pdfFicticio(), 'application/pdf');
+      }
       if (req.method === 'GET' && rota === '/api/documentos') {
         return enviar(200, { amostra, ia: Boolean(modeloLocal), documentos: db.prepare('SELECT dados FROM documentos').all().map(x => JSON.parse(x.dados)) });
       }
@@ -220,6 +235,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
       if (req.method === 'POST' && rota === '/api/documentos') {
         const entrada = await json(req);
         if (entrada.solicitacao !== amostra.id || !tipos.includes(entrada.tipo)) throw new Erro(400, 'Selecione a demanda fictícia e o tipo.');
+        if (db.prepare('SELECT count(*) AS total FROM documentos').get().total >= 30) throw new Erro(409, 'Limite de 30 documentos na demonstração.');
         const doc = { id: randomUUID(), solicitacao: amostra.id, assunto: amostra.assunto, tipo: entrada.tipo,
           criado: new Date().toISOString(), estado: 'Rascunho', revisoes: [{ texto: texto(entrada.minuta, 9000), data: new Date().toISOString() }], numero: '' };
         registrar(doc, 'criado');
@@ -253,27 +269,33 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
       ativos.add(id);
       try {
         if (acao === 'pdf' && doc.estado === 'Aguardando PDF definitivo') {
-          if (req.headers['content-type'] !== 'application/pdf') throw new Erro(415, 'Selecione um arquivo PDF.');
-          const bytes = await corpo(req, limitePdf);
-          const pdf = await lerPdf(bytes);
-          const base = doc.revisoes[doc.aprovada - 1].texto;
-          let comparacao = null;
-          if (pdf.texto) {
-            try { comparacao = comparar(base, pdf.texto); } catch (e) { if (e.message !== 'Texto extenso demais para comparação automática.') throw e; }
+          if (publico && (ativos.has('pdf') || db.prepare('SELECT count(*) AS total FROM pdfs').get().total >= 8)) {
+            throw new Erro(409, 'Há uma importação em curso ou a homologação chegou ao limite de PDFs.');
           }
-          doc.pdf = { paginas: pdf.imagens.length, comparacao, confirmado: false };
-          doc.estado = 'Aguardando assinatura';
-          db.exec('BEGIN');
+          ativos.add('pdf');
           try {
-            db.prepare('INSERT INTO pdfs VALUES (?,?)').run(id, bytes);
-            pdf.imagens.forEach((img, n) => db.prepare('INSERT INTO paginas VALUES (?,?,?)').run(id, n + 1, img));
-            registrar(doc, 'pdf_importado');
-            db.exec('COMMIT');
-          } catch (e) {
-            db.exec('ROLLBACK');
-            throw e;
-          }
-          return enviar(200, doc);
+            if (req.headers['content-type'] !== 'application/pdf') throw new Erro(415, 'Selecione um arquivo PDF.');
+            const bytes = await corpo(req, limitePdf);
+            const pdf = await lerPdf(bytes);
+            const base = doc.revisoes[doc.aprovada - 1].texto;
+            let comparacao = null;
+            if (pdf.texto) {
+              try { comparacao = comparar(base, pdf.texto); } catch (e) { if (e.message !== 'Texto extenso demais para comparação automática.') throw e; }
+            }
+            doc.pdf = { paginas: pdf.imagens.length, comparacao, confirmado: false };
+            doc.estado = 'Aguardando assinatura';
+            db.exec('BEGIN');
+            try {
+              db.prepare('INSERT INTO pdfs VALUES (?,?)').run(id, bytes);
+              pdf.imagens.forEach((img, n) => db.prepare('INSERT INTO paginas VALUES (?,?,?)').run(id, n + 1, img));
+              registrar(doc, 'pdf_importado');
+              db.exec('COMMIT');
+            } catch (e) {
+              db.exec('ROLLBACK');
+              throw e;
+            }
+            return enviar(200, doc);
+          } finally { ativos.delete('pdf'); }
         }
         const entrada = await json(req);
         if (entrada.revisao !== doc.revisao) throw new Erro(409, 'O documento mudou. Atualize a página antes de continuar.');
@@ -307,17 +329,21 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
   server.requestTimeout = 40000;
   await new Promise((ok, falha) => {
     server.once('error', falha);
-    server.listen(porta, '127.0.0.1', ok);
+    server.listen(porta, publico ? '0.0.0.0' : '127.0.0.1', ok);
   });
   server.once('close', () => db.close());
-  return { server, senha, url: 'http://127.0.0.1:' + server.address().port };
+  return { server, senha, url: publico?.origin ?? 'http://127.0.0.1:' + server.address().port };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const origemHospedada = process.env.RENDER_EXTERNAL_URL;
+  if (process.env.RENDER === 'true' && !origemHospedada) throw Error('Origem pública ausente.');
   const { senha, url } = await iniciar({
     diretorio: resolve(process.env.INTECAPP_DEMO_DADOS || join(tmpdir(), 'intecapp-' + randomUUID())),
-    porta: Number(process.env.INTECAPP_DEMO_PORTA || 0),
+    porta: Number(process.env.PORT || process.env.INTECAPP_DEMO_PORTA || 0),
+    origemHospedada,
+    codigoHospedado: process.env.INTECAPP_HML_CODIGO,
     modeloLocal: process.env.INTECAPP_MODELO_LOCAL || ''
   });
-  console.log('Demonstração local: ' + url + '\nCódigo: ' + senha);
+  console.log(origemHospedada ? 'Homologação de dados fictícios pronta.' : 'Demonstração local: ' + url + '\nCódigo: ' + senha);
 }

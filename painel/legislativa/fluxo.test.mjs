@@ -1,29 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { request } from 'node:http';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { iniciar } from './servidor.mjs';
 import { amostra, comparar, tipos } from './modelo.mjs';
 
-function pdfFicticio() {
-  const stream = 'BT /F1 12 Tf 20 95 Td (Pedido 123/2026 - prazo de dez dias) Tj ET';
-  const objetos = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 350 140] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-    '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream'
-  ];
-  let pdf = '%PDF-1.4\n';
-  const offsets = objetos.map((objeto, i) => {
-    const inicio = pdf.length;
-    pdf += (i + 1) + ' 0 obj\n' + objeto + '\nendobj\n';
-    return String(inicio).padStart(10, '0') + ' 00000 n \n';
-  });
-  return Buffer.from(pdf + 'xref\n0 6\n0000000000 65535 f \n' + offsets.join('') +
-    'trailer\n<< /Root 1 0 R /Size 6 >>\nstartxref\n' + pdf.length + '\n%%EOF\n');
-}
+import { pdfFicticio } from './pdf-ficticio.mjs';
 
 test('destaca alteração de prazo e ignora quebras de linha', () => {
   assert.deepEqual(comparar('prazo de\ncinco dias', 'prazo de dez dias'), [{ removido: 'cinco', adicionado: 'dez' }]);
@@ -107,4 +91,37 @@ test('gera, revisa, exporta Word, importa PDF, compara, confirma e mantém trilh
   const trilha = await (await api(rota + 'auditoria')).json();
   assert.deepEqual(trilha.map(x => x.acao), ['criado', 'versao_salva', 'revisado', 'Enviado à assessoria',
     'Aguardando PDF definitivo', 'pdf_importado', 'pdf_conferido', 'Arquivado']);
+});
+
+test('homologação restringe origem e exige sessão para abrir dados fictícios', async t => {
+  const diretorio = await mkdtemp(join(tmpdir(), 'teste-intecapp-hml-'));
+  await assert.rejects(iniciar({ diretorio, origemHospedada: 'https://hml.example', codigoHospedado: 'fraco' }));
+  const origem = 'https://hml.example';
+  const codigo = 'a'.repeat(48);
+  const { server } = await iniciar({ diretorio, origemHospedada: origem, codigoHospedado: codigo });
+  t.after(async () => { await new Promise(ok => server.close(ok)); await rm(diretorio, { recursive: true, force: true }); });
+  const endpoint = 'http://127.0.0.1:' + server.address().port;
+  const chamar = (rota, { metodo = 'GET', headers = {}, dados } = {}) => new Promise((ok, falha) => {
+    const req = request(endpoint + rota, { method: metodo, headers: { Host: 'hml.example', ...headers } }, async res => {
+      try {
+        const partes = [];
+        for await (const parte of res) partes.push(parte);
+        ok({ status: res.statusCode, headers: res.headers, corpo: Buffer.concat(partes) });
+      } catch (e) { falha(e); }
+    });
+    req.on('error', falha);
+    req.end(dados);
+  });
+  assert.equal((await fetch(endpoint + '/saude')).status, 200);
+  assert.equal((await chamar('/painel/')).status, 200);
+  assert.equal((await chamar('/api/pdf-exemplo')).status, 401);
+  assert.equal((await chamar('/api/documentos')).status, 401);
+  const login = await chamar('/api/entrar', {
+    metodo: 'POST', headers: { Origin: origem, 'Content-Type': 'application/json' }, dados: JSON.stringify({ senha: codigo })
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers['set-cookie'][0];
+  assert.ok(cookie.includes('HttpOnly; SameSite=Strict; Path=/; Secure'));
+  const resposta = await chamar('/api/pdf-exemplo', { headers: { Cookie: cookie.split(';')[0] } });
+  assert.deepEqual(resposta.corpo, pdfFicticio());
 });

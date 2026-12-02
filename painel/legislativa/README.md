@@ -38,3 +38,11 @@ O cabeçalho do Word segue a estrutura do Pedido de Providência nº 38/2026. A 
 ## Assinatura digital
 
 Etapa posterior. Investigar um módulo Android usando seletor de documentos para o PDF e o A1, biblioteca PAdES com assinaturas incrementais e suporte ao padrão ICP-Brasil, e senha usada apenas durante a assinatura no aparelho. Vincular a confirmação explícita ao conteúdo exato do PDF. Validar o resultado fora do fluxo de geração de minutas, no serviço VALIDAR do ITI. A alternativa, se a implementação própria for inviável, é exportar o PDF conferido para assinatura externa compatível e importar o PDF assinado posteriormente. O estado **Assinado** depende da implementação e validação dessa etapa.
+
+## Homologação hospedada
+
+O Dockerfile usa Node.js e Poppler, com execução sem privilégios de administrador. A homologação tem uma ficha fictícia protegida por código próprio e sessão HTTPS. O botão na ficha abre o módulo com a solicitação de exemplo já vinculada. A página de importação inclui um PDF fictício para download. Use o código definido para a homologação, sem reutilizar o login do Painel existente.
+
+O serviço deve usar apenas esta branch, sem copiar configurações dos serviços do Mandato. Defina `INTECAPP_HML_CODIGO` no ambiente privado e use a origem HTTPS fornecida em `RENDER_EXTERNAL_URL`. O contêiner utiliza a porta `PORT`, quando definida. A rota de saúde é `/saude`.
+
+Em um serviço gratuito, os documentos fictícios podem desaparecer quando a instância reiniciar. O modo hospedado não conecta um modelo de IA. A candidatura ainda não recebe solicitações do Painel existente.

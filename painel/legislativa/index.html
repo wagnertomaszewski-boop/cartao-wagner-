@@ -8,7 +8,7 @@
 <script type="module" src="/aplicativo.mjs"></script>
 </head>
 <body>
-<header><div class="container"><p>Painel do Mandato</p><h1>Intecapp IA Legislativa</h1><p>Demonstração local com uma solicitação fictícia</p></div></header>
+<header><div class="container"><p>Painel do Mandato</p><h1>Intecapp IA Legislativa</h1><p>Homologação isolada · use somente dados fictícios</p></div></header>
 <main class="container">
 <p id="mensagem" role="status" aria-live="polite"></p>
 <form id="login" class="cartao">
@@ -20,6 +20,7 @@
     <summary id="assunto"></summary>
     <p id="descricao"></p>
     <p id="origem"></p>
+    <p>Status da solicitação: Recebida</p>
     <button id="abrir" type="button">Gerar documento com IA</button>
   </details>
   <section class="cartao" id="criacao" hidden>
@@ -53,6 +54,7 @@
     </div>
     <section id="importacao" hidden>
       <h3>PDF definitivo</h3>
+      <p><a href="/api/pdf-exemplo">Baixar PDF fictício da assessoria para teste</a></p>
       <label>Selecione o PDF recebido <input id="arquivo" type="file" accept="application/pdf,.pdf"></label>
       <button type="button" id="importar">Importar PDF</button>
     </section>

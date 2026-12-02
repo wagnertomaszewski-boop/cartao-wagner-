@@ -155,6 +155,10 @@ async function carregar() {
   $('modo').textContent = ia ? 'Geração com modelo local. Revise e confira os fatos.' :
     'Modo demonstração com texto de exemplo. Instruções livres exigem um modelo local.';
   listar();
+  if (location.pathname === '/painel/solicitacoes/DEMO-001/legislativa') {
+    $('solicitacao').open = true;
+    $('criacao').hidden = false;
+  }
 }
 
 $('login').onsubmit = acao(async () => {
@@ -162,7 +166,11 @@ $('login').onsubmit = acao(async () => {
   $('senha').value = '';
   await carregar();
 });
-$('abrir').onclick = () => { $('criacao').hidden = false; $('tipo').focus(); };
+$('abrir').onclick = () => {
+  history.replaceState(null, '', '/painel/solicitacoes/' + encodeURIComponent(amostra.id) + '/legislativa');
+  $('criacao').hidden = false;
+  $('tipo').focus();
+};
 $('gerar').onclick = acao(async () => {
   const dados = { solicitacao: amostra.id, tipo: $('tipo').value, instrucoes: $('instrucoes').value };
   const { minuta } = await api('/api/minuta', dados);
