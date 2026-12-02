@@ -86,4 +86,9 @@ android {
 }
 
 // Ensaios locais da variante isolada; nenhuma dependência extra no APK.
-dependencies { testImplementation 'junit:junit:4.13.2' }
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    playCandidatoImplementation 'androidx.credentials:credentials:1.6.0-beta02'
+    playCandidatoImplementation 'androidx.credentials:credentials-play-services-auth:1.6.0-beta02'
+    playCandidatoImplementation 'androidx.webkit:webkit:1.14.0'
+}
