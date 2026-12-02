@@ -46,6 +46,7 @@ public final class ReceberPdfActivity extends Activity {
     private TextView orientacaoAssinatura;
     private Bitmap paginaOriginal;
     private AssinaturaPades.Posicao posicaoVisivel;
+    private boolean invisivelEscolhida;
 
     @Override public void onCreate(Bundle estado) {
         super.onCreate(estado);
@@ -161,10 +162,18 @@ public final class ReceberPdfActivity extends Activity {
             botao(coluna, "Sugerir área livre nesta página", this::sugerirPosicao);
             botao(coluna, "Usar assinatura invisível", () -> {
                 posicaoVisivel = null;
+                invisivelEscolhida = true;
                 desenharPosicao();
             });
             desenharPosicao();
             botao(coluna, "Assinar digitalmente", () -> {
+                if (posicaoVisivel == null && !invisivelEscolhida) {
+                    sugerirPosicao();
+                    if (posicaoVisivel != null) {
+                        aviso("Confira o retângulo azul e toque novamente em Assinar digitalmente.");
+                    }
+                    return;
+                }
                 if (paginasVistas.cardinality() != total) {
                     android.widget.Toast.makeText(this, "Visualize todas as páginas antes de assinar.", android.widget.Toast.LENGTH_LONG).show();
                     return;
@@ -225,6 +234,7 @@ public final class ReceberPdfActivity extends Activity {
             return;
         }
         posicaoVisivel = posicao;
+        invisivelEscolhida = false;
         desenharPosicao();
     }
 
@@ -256,6 +266,7 @@ public final class ReceberPdfActivity extends Activity {
                 var posicao = candidata(x, y);
                 if (areaLivre(posicao)) {
                     posicaoVisivel = posicao;
+                    invisivelEscolhida = false;
                     desenharPosicao();
                     return;
                 }
@@ -267,7 +278,8 @@ public final class ReceberPdfActivity extends Activity {
     private void desenharPosicao() {
         var posicao = posicaoVisivel;
         if (orientacaoAssinatura != null) orientacaoAssinatura.setText(posicao == null
-            ? "Invisível. Para mostrar o campo, toque numa área livre próxima à identificação do vereador."
+            ? (invisivelEscolhida ? "Assinatura invisível selecionada."
+                : "Escolha onde mostrar a assinatura ou selecione explicitamente o modo invisível.")
             : "Campo visível na página " + (posicao.pagina + 1) + ". Confira a posição antes de assinar.");
         if (posicao == null || posicao.pagina != pagina) {
             imagem.setImageBitmap(paginaOriginal);
