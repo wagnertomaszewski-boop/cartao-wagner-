@@ -46,3 +46,15 @@ O Dockerfile usa Node.js e Poppler, com execução sem privilégios de administr
 O serviço deve usar apenas esta branch, sem copiar configurações dos serviços do Mandato. Defina `INTECAPP_HML_CODIGO` no ambiente privado e use a origem HTTPS fornecida em `RENDER_EXTERNAL_URL`. O contêiner utiliza a porta `PORT`, quando definida. A rota de saúde é `/saude`.
 
 Em um serviço gratuito, os documentos fictícios podem desaparecer quando a instância reiniciar. O modo hospedado não conecta um modelo de IA. A candidatura ainda não recebe solicitações do Painel existente.
+
+## Ensaio Android • PDF compartilhado e assinatura local
+
+A variante `debug` do Painel contém a entrada nativa `ACTION_SEND` para um PDF. O Painel do cidadão e a variante de produção não registram essa entrada. Para o teste é necessário um APK dessa variante e o servidor isolado atualizado para o mesmo commit. A variante precisa da assinatura de teste correspondente ao pacote que será instalado. Preserve o aplicativo existente e a chave de distribuição.
+
+1. Prepare uma minuta fictícia em **Aguardando PDF definitivo**. Abra um PDF fictício no WhatsApp, escolha **Compartilhar** e toque em **Painel do Mandato**.
+2. Confira a prévia nativa e toque em **Escolher documento legislativo**. Entre com o código da homologação, abra a minuta correta, toque no seletor de arquivo e aceite **Selecionar PDF**.
+3. Toque em **Comparar PDF antes de importar**. Confira as diferenças e o número sugerido. Cancele ou confirme a importação. A prévia não é gravada no banco. O token de confirmação é restrito à versão da minuta e aos bytes do PDF.
+4. Registre a conferência, confira o número e marque **Aguardando assinatura**. Na tela aberta pelo APK, toque em **Assinar digitalmente**, visualize todas as páginas e confirme a operação. Selecione um PFX fictício no seletor nativo e digite a senha somente no diálogo do Android.
+5. Salve a cópia em uma pasta escolhida pelo Android ou abra o compartilhamento. O original permanece preservado. Use `pdfsig -nocert` sobre o PDF de teste para conferir a assinatura criptográfica; um certificado autofirmado não pertence à cadeia ICP-Brasil. Para o uso oficial, conferir as regras e o resultado no [VALIDAR do ITI](https://validar.iti.gov.br/).
+
+A implementação é incremental, usa PDFBox-Android (Apache 2.0) e Bouncy Castle (licença permissiva, sem tarifa por operação dessas bibliotecas). O protótipo aceita um PFX com uma identidade RSA ou EC e PDFs sem criptografia e sem assinatura anterior. Senha e PFX são lidos somente pelo código nativo, em memória, sem JavaScript ou envio ao servidor. A cópia fica no cache privado até ser exportada ou compartilhada. O módulo web ainda não recebe a cópia assinada, não registra `Assinado` automaticamente e não verifica política ICP-Brasil, revogação, carimbo de tempo ou certificação de longo prazo. A homologação continua autenticada pelo código próprio, sem ligação com solicitações reais. Qualquer nova implantação exige autorização.

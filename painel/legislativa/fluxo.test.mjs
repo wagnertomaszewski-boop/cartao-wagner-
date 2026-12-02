@@ -68,12 +68,18 @@ test('gera, revisa, exporta Word, importa PDF, compara, confirma e mantém trilh
   assert.equal((await api(rota + 'pdf', Buffer.from('não é pdf'))).status, 415);
   assert.equal((await api(rota + 'pdf', Buffer.from('%PDF-1.4\ntruncado'))).status, 400);
   const original = pdfFicticio();
-  resposta = await api(rota + 'pdf', original);
+  assert.equal((await api(rota + 'pdf-para-assinar')).status, 409);
+  const previa = await (await api(rota + 'previa-pdf', original)).json();
+  assert.equal(previa.numeroSugerido, '123/2026');
+  assert.equal((await api(rota + 'pdf')).status, 404);
+  assert.equal((await api(rota + 'pdf', original)).status, 409);
+  assert.equal((await api(rota + 'pdf', Buffer.concat([original, Buffer.from('\n')]), { 'X-Intecapp-PDF': previa.token })).status, 409);
+  resposta = await api(rota + 'pdf', original, { 'X-Intecapp-PDF': previa.token });
   assert.equal(resposta.status, 200);
   doc = await resposta.json();
   assert.equal(doc.pdf.paginas, 1);
   assert.equal(doc.solicitacao, amostra.id);
-  assert.equal(doc.estado, 'Aguardando assinatura');
+  assert.equal(doc.estado, 'PDF recebido');
   assert.ok(doc.pdf.comparacao.some(x => x.removido === 'cinco' && x.adicionado === 'dez'));
   assert.equal((await api(rota + 'pagina/1')).headers.get('content-type'), 'image/png');
   const download = await api(rota + 'pdf');
@@ -86,11 +92,14 @@ test('gera, revisa, exporta Word, importa PDF, compara, confirma e mantém trilh
   await alterar('confirmar', { confirmado: true, numero: '123/2026' });
   assert.equal(doc.pdf.confirmado, true);
   assert.equal(doc.numero, '123/2026');
+  assert.equal(doc.estado, 'Conferência concluída');
+  await alterar('estado', { estado: 'Aguardando assinatura' });
+  assert.deepEqual(Buffer.from(await (await api(rota + 'pdf-para-assinar')).arrayBuffer()), original);
   await alterar('estado', { estado: 'Assinado' }, 409);
   await alterar('estado', { estado: 'Arquivado' });
   const trilha = await (await api(rota + 'auditoria')).json();
   assert.deepEqual(trilha.map(x => x.acao), ['criado', 'versao_salva', 'revisado', 'Enviado à assessoria',
-    'Aguardando PDF definitivo', 'pdf_importado', 'pdf_conferido', 'Arquivado']);
+    'Aguardando PDF definitivo', 'pdf_importado', 'pdf_conferido', 'Aguardando assinatura', 'Arquivado']);
 });
 
 test('homologação restringe origem e exige sessão para abrir dados fictícios', async t => {

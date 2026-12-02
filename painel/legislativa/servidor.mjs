@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { createRequire } from 'node:module';
 import { resolve, join } from 'node:path';
@@ -157,6 +157,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
   `);
   const senha = codigoHospedado ?? randomBytes(24).toString('hex');
   const sessao = randomBytes(24).toString('hex');
+  const chavePrevia = randomBytes(32);
   const ativos = new Set();
   const igual = (a, b) => typeof a === 'string' && a.length === b.length &&
     Buffer.byteLength(a) === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -237,11 +238,11 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
         if (entrada.solicitacao !== amostra.id || !tipos.includes(entrada.tipo)) throw new Erro(400, 'Selecione a demanda fictícia e o tipo.');
         if (db.prepare('SELECT count(*) AS total FROM documentos').get().total >= 30) throw new Erro(409, 'Limite de 30 documentos na demonstração.');
         const doc = { id: randomUUID(), solicitacao: amostra.id, assunto: amostra.assunto, tipo: entrada.tipo,
-          criado: new Date().toISOString(), estado: 'Rascunho', revisoes: [{ texto: texto(entrada.minuta, 9000), data: new Date().toISOString() }], numero: '' };
+          criado: new Date().toISOString(), estado: 'Minuta gerada', revisoes: [{ texto: texto(entrada.minuta, 9000), data: new Date().toISOString() }], numero: '' };
         registrar(doc, 'criado');
         return enviar(201, doc);
       }
-      const alvo = rota.match(/^\/api\/documentos\/([a-f0-9-]{36})\/(versao|docx|estado|pdf|pagina|confirmar|auditoria)(?:\/(\d+))?$/);
+      const alvo = rota.match(/^\/api\/documentos\/([a-f0-9-]{36})\/(versao|docx|estado|pdf|previa-pdf|pdf-para-assinar|pagina|confirmar|auditoria)(?:\/(\d+))?$/);
       if (!alvo || (alvo[3] && alvo[2] !== 'pagina')) throw new Erro(404, 'Ação não encontrada.');
       const [, id, acao, pagina] = alvo;
       const doc = carregar(id);
@@ -250,7 +251,10 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
         return enviar(200, await gerarDocx(doc.tipo, doc.revisoes[doc.aprovada - 1].texto),
           'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
       }
-      if (req.method === 'GET' && acao === 'pdf') {
+      if (req.method === 'GET' && ['pdf', 'pdf-para-assinar'].includes(acao)) {
+        if (acao === 'pdf-para-assinar' && (!doc.pdf?.confirmado || doc.estado !== 'Aguardando assinatura')) {
+          throw new Erro(409, 'Conclua a conferência do PDF e marque como aguardando assinatura.');
+        }
         const pdf = db.prepare('SELECT arquivo FROM pdfs WHERE id=?').get(id);
         if (!pdf) throw new Erro(404, 'PDF pendente.');
         res.setHeader('Content-Disposition', 'attachment; filename="documento-recebido.pdf"');
@@ -268,7 +272,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
       if (ativos.has(id)) throw new Erro(409, 'Já existe uma alteração em andamento.');
       ativos.add(id);
       try {
-        if (acao === 'pdf' && doc.estado === 'Aguardando PDF definitivo') {
+        if (['pdf', 'previa-pdf'].includes(acao) && doc.estado === 'Aguardando PDF definitivo') {
           if (publico && (ativos.has('pdf') || db.prepare('SELECT count(*) AS total FROM pdfs').get().total >= 8)) {
             throw new Erro(409, 'Há uma importação em curso ou a homologação chegou ao limite de PDFs.');
           }
@@ -282,8 +286,18 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
             if (pdf.texto) {
               try { comparacao = comparar(base, pdf.texto); } catch (e) { if (e.message !== 'Texto extenso demais para comparação automática.') throw e; }
             }
-            doc.pdf = { paginas: pdf.imagens.length, comparacao, confirmado: false };
-            doc.estado = 'Aguardando assinatura';
+            const candidatos = new Set(Array.from(pdf.texto.matchAll(/(?:pedido|of[ií]cio)\s*(?:de\s+(?:provid[eê]ncia|informa[cç][aã]o)\s*)?(?:n[.º°o]*\s*)?(\d{1,8}\s*\/\s*\d{4})/giu), m => m[1].replace(/\s/g, '')));
+            const numeroSugerido = candidatos.size === 1 ? [...candidatos][0] : '';
+            const resumo = { paginas: pdf.imagens.length, comparacao, numeroSugerido };
+            const impressao = createHash('sha256').update(bytes).digest('hex');
+            const token = createHmac('sha256', chavePrevia)
+              .update([doc.id, doc.revisao, impressao].join(':')).digest('hex');
+            if (acao === 'previa-pdf') return enviar(200, { ...resumo, token });
+            if (!igual(req.headers['x-intecapp-pdf'], token)) {
+              throw new Erro(409, 'Confira a prévia desta versão antes de confirmar a importação.');
+            }
+            doc.pdf = { ...resumo, impressao, confirmado: false };
+            doc.estado = 'PDF recebido';
             db.exec('BEGIN');
             try {
               db.prepare('INSERT INTO pdfs VALUES (?,?)').run(id, bytes);
@@ -299,21 +313,22 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
         }
         const entrada = await json(req);
         if (entrada.revisao !== doc.revisao) throw new Erro(409, 'O documento mudou. Atualize a página antes de continuar.');
-        if (acao === 'versao' && ['Rascunho', 'Revisado'].includes(doc.estado)) {
+        if (acao === 'versao' && ['Rascunho', 'Minuta gerada', 'Em revisão', 'Revisado', 'Revisada'].includes(doc.estado)) {
           if (doc.revisoes.length >= 30) throw new Erro(409, 'Limite de 30 versões atingido.');
           doc.revisoes.push({ texto: texto(entrada.texto, 9000), data: new Date().toISOString() });
           doc.aprovada = entrada.revisado === true ? doc.revisoes.length : null;
-          doc.estado = doc.aprovada ? 'Revisado' : 'Rascunho';
+          doc.estado = doc.aprovada ? 'Revisada' : 'Em revisão';
           registrar(doc, doc.aprovada ? 'revisado' : 'versao_salva');
         } else if (acao === 'estado') {
-          const proximos = { Revisado: 'Enviado à assessoria', 'Enviado à assessoria': 'Aguardando PDF definitivo' };
+          const proximos = { Revisado: 'Enviado à assessoria', Revisada: 'Enviado à assessoria', 'Enviado à assessoria': 'Aguardando PDF definitivo', 'Conferência concluída': 'Aguardando assinatura' };
           if (proximos[doc.estado] && entrada.estado === proximos[doc.estado]) doc.estado = entrada.estado;
           else if (entrada.estado === 'Arquivado' && !['Arquivado', 'Assinado'].includes(doc.estado)) doc.estado = 'Arquivado';
           else throw new Erro(409, 'Transição de estado inválida.');
           registrar(doc, doc.estado);
-        } else if (acao === 'confirmar' && doc.estado === 'Aguardando assinatura' && !doc.pdf.confirmado && entrada.confirmado === true) {
+        } else if (acao === 'confirmar' && ['PDF recebido', 'Aguardando assinatura'].includes(doc.estado) && !doc.pdf.confirmado && entrada.confirmado === true) {
           doc.numero = texto(entrada.numero ?? '', 40, false);
           doc.pdf.confirmado = true;
+          doc.estado = 'Conferência concluída';
           registrar(doc, 'pdf_conferido');
         } else {
           throw new Erro(409, 'Ação indisponível neste estado.');

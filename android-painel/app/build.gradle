@@ -74,9 +74,10 @@ android {
         }
     }
     sourceSets {
+        debug.java.srcDirs += 'src/legislativa/java'
         cidadaoHml {
             java.srcDirs += 'src/debug/java'
-            manifest.srcFile 'src/debug/AndroidManifest.xml'
+            manifest.srcFile 'src/cidadaoHml/AndroidManifest.xml'
         }
     }
     compileOptions {
@@ -85,5 +86,11 @@ android {
     }
 }
 
-// Ensaios locais da variante isolada; nenhuma dependência extra no APK.
-dependencies { testImplementation 'junit:junit:4.13.2' }
+// Dependências do fluxo legislativo somente na variante de homologação do Painel.
+dependencies {
+    debugImplementation 'androidx.core:core:1.13.1'
+    debugImplementation 'com.tom-roush:pdfbox-android:2.0.27.0'
+    debugImplementation 'org.bouncycastle:bcprov-jdk15to18:1.83'
+    debugImplementation 'org.bouncycastle:bcpkix-jdk15to18:1.83'
+    testImplementation 'junit:junit:4.13.2'
+}

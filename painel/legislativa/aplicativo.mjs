@@ -1,15 +1,16 @@
 const $ = id => document.getElementById(id);
+let selecaoPdf;
 let amostra, documentos = [], atual, ia = false, ocupado = false;
-const proximos = { Revisado: 'Enviado à assessoria', 'Enviado à assessoria': 'Aguardando PDF definitivo' };
+const proximos = { Revisado: 'Enviado à assessoria', Revisada: 'Enviado à assessoria', 'Enviado à assessoria': 'Aguardando PDF definitivo', 'Conferência concluída': 'Aguardando assinatura' };
 const data = valor => new Date(valor).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 const dia = valor => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date(valor));
 const url = acao => '/api/documentos/' + atual.id + '/' + acao;
 
-async function api(rota, dados) {
+async function api(rota, dados, cabecalhos = {}) {
   const arquivo = dados instanceof Blob;
   const opcoes = dados === undefined ? {} : {
     method: 'POST',
-    headers: { 'Content-Type': arquivo ? 'application/pdf' : 'application/json' },
+    headers: { 'Content-Type': arquivo ? 'application/pdf' : 'application/json', ...cabecalhos },
     body: arquivo ? dados : JSON.stringify(dados)
   };
   const resposta = await fetch(rota, { ...opcoes, redirect: 'error' });
@@ -67,7 +68,7 @@ function previa() {
 
 function abrir(doc) {
   atual = doc;
-  const editavel = ['Rascunho', 'Revisado'].includes(doc.estado);
+  const editavel = ['Rascunho', 'Minuta gerada', 'Em revisão', 'Revisado', 'Revisada'].includes(doc.estado);
   $('edicao').hidden = false;
   $('titulo').textContent = doc.tipo;
   $('estado').textContent = doc.estado + ' · ' + doc.solicitacao;
@@ -92,9 +93,14 @@ function abrir(doc) {
   $('docx').hidden = !doc.aprovada;
   $('docx').href = url('docx');
   $('proximo').hidden = !proximos[doc.estado];
-  $('proximo').textContent = proximos[doc.estado] === 'Enviado à assessoria' ? 'Registrar envio à assessoria' : 'Marcar como aguardando PDF';
+  $('proximo').textContent = ({
+    'Enviado à assessoria': 'Registrar envio à assessoria',
+    'Aguardando PDF definitivo': 'Marcar como aguardando PDF',
+    'Aguardando assinatura': 'Marcar como aguardando assinatura'
+  })[proximos[doc.estado]] ?? '';
   $('arquivar').hidden = doc.estado === 'Arquivado';
   $('arquivo').value = '';
+  limparPreviaImportacao();
   $('importacao').hidden = doc.estado !== 'Aguardando PDF definitivo';
   $('conferencia').hidden = !doc.pdf;
   $('auditoria').open = false;
@@ -104,6 +110,9 @@ function abrir(doc) {
 
 function mostrarPdf(doc) {
   $('pdf').href = url('pdf');
+  $('assinarAndroid').hidden = !doc.pdf.confirmado || doc.estado !== 'Aguardando assinatura' ||
+    !navigator.userAgent.endsWith(' MandatoLegislativaAndroid/1');
+  $('assinarAndroid').href = url('pdf-para-assinar');
   $('paginacao').textContent = doc.pdf.paginas + ' página(s)';
   $('paginas').replaceChildren();
   for (let i = 1; i <= doc.pdf.paginas; i++) {
@@ -113,12 +122,22 @@ function mostrarPdf(doc) {
     imagem.loading = 'lazy';
     $('paginas').append(imagem);
   }
-  $('diferencas').replaceChildren();
-  if (!doc.pdf.comparacao?.length) {
-    $('diferencas').textContent = doc.pdf.comparacao ? 'Nenhuma diferença textual encontrada.' :
+  mostrarDiferencas($('diferencas'), doc.pdf.comparacao);
+  $('confirmacao').hidden = doc.pdf.confirmado || !['PDF recebido', 'Aguardando assinatura'].includes(doc.estado);
+  $('conferi').checked = false;
+  $('confirmar').disabled = true;
+  $('numero').value = doc.numero || doc.pdf.numeroSugerido || '';
+  $('assinatura').textContent = doc.pdf.confirmado ?
+    'Conferência registrada.' : 'Registre a conferência antes da etapa de assinatura.';
+}
+
+function mostrarDiferencas(destino, comparacao) {
+  destino.replaceChildren();
+  if (!comparacao?.length) {
+    destino.textContent = comparacao ? 'Nenhuma diferença textual encontrada.' :
       'Comparação automática indisponível. Confira manualmente todo o PDF, inclusive se for digitalizado.';
   }
-  for (const diff of doc.pdf.comparacao ?? []) {
+  for (const diff of comparacao ?? []) {
     const bloco = document.createElement('p');
     for (const [tag, valor, prefixo] of [['del', diff.removido, 'Só na minuta'], ['ins', diff.adicionado, 'Só no PDF']]) {
       if (!valor) continue;
@@ -126,14 +145,8 @@ function mostrarPdf(doc) {
       elemento.textContent = prefixo + ' · ' + valor;
       bloco.append(elemento);
     }
-    $('diferencas').append(bloco);
+    destino.append(bloco);
   }
-  $('confirmacao').hidden = doc.pdf.confirmado || doc.estado !== 'Aguardando assinatura';
-  $('conferi').checked = false;
-  $('confirmar').disabled = true;
-  $('numero').value = doc.numero;
-  $('assinatura').textContent = doc.pdf.confirmado ?
-    'Conferência registrada. Assinatura digital prevista para a próxima etapa.' : 'A conferência precisa ser registrada antes da etapa de assinatura.';
 }
 
 function atualizar(doc) {
@@ -198,7 +211,30 @@ $('importar').onclick = acao(async () => {
   const arquivo = $('arquivo').files[0];
   if (!arquivo) throw Error('Selecione o PDF recebido.');
   if (arquivo.size > 5 * 1024 * 1024) throw Error('O limite do PDF é 5 MB.');
-  atualizar(await api(url('pdf'), arquivo));
+  const previa = await api(url('previa-pdf'), arquivo);
+  if ($('arquivo').files[0] !== arquivo) return;
+  selecaoPdf = { arquivo, id: atual.id, revisao: atual.revisao, token: previa.token };
+  $('resultadoImportacao').textContent = previa.paginas + ' página(s)' +
+    (previa.numeroSugerido ? ' · Número sugerido: ' + previa.numeroSugerido : '');
+  mostrarDiferencas($('diferencasImportacao'), previa.comparacao);
+  $('previaImportacao').hidden = false;
+});
+
+function limparPreviaImportacao() {
+  selecaoPdf = null;
+  $('previaImportacao').hidden = true;
+  $('resultadoImportacao').textContent = '';
+  $('diferencasImportacao').replaceChildren();
+}
+$('arquivo').onchange = limparPreviaImportacao;
+$('cancelarImportacao').onclick = () => {
+  $('arquivo').value = '';
+  limparPreviaImportacao();
+};
+$('confirmarImportacao').onclick = acao(async () => {
+  const previa = selecaoPdf;
+  if (!previa || previa.id !== atual.id || previa.revisao !== atual.revisao) throw Error('Compare novamente o PDF.');
+  atualizar(await api(url('pdf'), previa.arquivo, { 'X-Intecapp-PDF': previa.token }));
 });
 $('confirmar').onclick = acao(() => alterar('confirmar', { confirmado: $('conferi').checked, numero: $('numero').value }));
 $('auditoria').ontoggle = async () => {

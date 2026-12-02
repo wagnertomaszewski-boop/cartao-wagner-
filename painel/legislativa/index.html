@@ -56,7 +56,13 @@
       <h3>PDF definitivo</h3>
       <p><a href="/api/pdf-exemplo">Baixar PDF fictício da assessoria para teste</a></p>
       <label>Selecione o PDF recebido <input id="arquivo" type="file" accept="application/pdf,.pdf"></label>
-      <button type="button" id="importar">Importar PDF</button>
+      <button type="button" id="importar">Comparar PDF antes de importar</button>
+      <div id="previaImportacao" hidden>
+        <p id="resultadoImportacao"></p>
+        <div id="diferencasImportacao"></div>
+        <button type="button" id="confirmarImportacao">Confirmar importação deste PDF</button>
+        <button type="button" id="cancelarImportacao">Cancelar importação</button>
+      </div>
     </section>
     <section id="conferencia" hidden>
       <h3>PDF recebido da assessoria</h3>
@@ -72,6 +78,7 @@
         <button type="button" id="confirmar" disabled>Registrar conferência do PDF</button>
       </div>
       <p id="assinatura"></p>
+      <a id="assinarAndroid" hidden>Assinar digitalmente</a>
     </section>
     <details id="auditoria"><summary>Histórico de ações</summary><ul id="eventos"></ul></details>
   </section>
