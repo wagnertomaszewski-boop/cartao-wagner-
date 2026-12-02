@@ -43,6 +43,9 @@ public final class ReceberPdfActivity extends Activity {
     private int total;
     private ImageView imagem;
     private TextView contador;
+    private TextView orientacaoAssinatura;
+    private Bitmap paginaOriginal;
+    private AssinaturaPades.Posicao posicaoVisivel;
 
     @Override public void onCreate(Bundle estado) {
         super.onCreate(estado);
@@ -142,13 +145,35 @@ public final class ReceberPdfActivity extends Activity {
         botao(coluna, "Página anterior", () -> navegar(-1));
         botao(coluna, "Próxima página", () -> navegar(1));
         if (originalAssinatura != null) {
+            orientacaoAssinatura = new TextView(this);
+            coluna.addView(orientacaoAssinatura);
+            imagem.setContentDescription("Prévia do PDF. Toque em uma área livre para posicionar a assinatura.");
+            imagem.setOnTouchListener((view, evento) -> {
+                if (evento.getAction() != android.view.MotionEvent.ACTION_UP || paginaOriginal == null) return true;
+                var inversa = new android.graphics.Matrix();
+                if (!imagem.getImageMatrix().invert(inversa)) return true;
+                float[] ponto = {evento.getX() - imagem.getPaddingLeft(), evento.getY() - imagem.getPaddingTop()};
+                inversa.mapPoints(ponto);
+                selecionarPosicao(ponto[0] / imagem.getDrawable().getIntrinsicWidth(),
+                    ponto[1] / imagem.getDrawable().getIntrinsicHeight());
+                return true;
+            });
+            botao(coluna, "Sugerir área livre nesta página", this::sugerirPosicao);
+            botao(coluna, "Usar assinatura invisível", () -> {
+                posicaoVisivel = null;
+                desenharPosicao();
+            });
+            desenharPosicao();
             botao(coluna, "Assinar digitalmente", () -> {
                 if (paginasVistas.cardinality() != total) {
                     android.widget.Toast.makeText(this, "Visualize todas as páginas antes de assinar.", android.widget.Toast.LENGTH_LONG).show();
                     return;
                 }
                 new AlertDialog.Builder(this).setTitle("Autorizar assinatura digital?")
-                    .setMessage("Confirme que deseja assinar este PDF exato com seu certificado local.")
+                    .setMessage(posicaoVisivel == null
+                        ? "A assinatura será invisível. Confirme para assinar este PDF no aparelho."
+                        : "Campo visível na página " + (posicaoVisivel.pagina + 1)
+                          + ". O nome virá do certificado e a data será a do momento da assinatura.")
                     .setNegativeButton("Cancelar", null)
                     .setPositiveButton("Confirmar e escolher certificado", (d, w) -> {
                         Intent seletor = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
@@ -188,7 +213,81 @@ public final class ReceberPdfActivity extends Activity {
     private void exibir(Bitmap bitmap) {
         paginasVistas.set(pagina);
         contador.setText("Página " + (pagina + 1) + " de " + total);
-        imagem.setImageBitmap(bitmap);
+        paginaOriginal = bitmap;
+        desenharPosicao();
+    }
+
+    private void selecionarPosicao(float centroX, float centroY) {
+        if (centroX < 0 || centroX > 1 || centroY < 0 || centroY > 1) return;
+        var posicao = candidata(centroX, centroY);
+        if (!areaLivre(posicao)) {
+            aviso("Essa área tem conteúdo. Toque em outro espaço livre ou use a assinatura invisível.");
+            return;
+        }
+        posicaoVisivel = posicao;
+        desenharPosicao();
+    }
+
+    private AssinaturaPades.Posicao candidata(float centroX, float centroY) {
+        float largura = 0.56f;
+        float altura = Math.max(0.065f, 0.105f * paginaOriginal.getWidth() / paginaOriginal.getHeight());
+        return new AssinaturaPades.Posicao(pagina,
+            Math.max(0.02f, Math.min(0.98f - largura, centroX - largura / 2)),
+            Math.max(0.02f, Math.min(0.98f - altura, centroY - altura / 2)), largura, altura);
+    }
+
+    private boolean areaLivre(AssinaturaPades.Posicao posicao) {
+        int largura = paginaOriginal.getWidth(), altura = paginaOriginal.getHeight();
+        if (posicao.x < 0 || posicao.y < 0 || posicao.x + posicao.largura > 1 || posicao.y + posicao.altura > 1) return false;
+        int x0 = Math.max(0, (int) (posicao.x * largura) - 2), y0 = Math.max(0, (int) (posicao.y * altura) - 2);
+        int x1 = Math.min(largura, (int) Math.ceil((posicao.x + posicao.largura) * largura) + 2);
+        int y1 = Math.min(altura, (int) Math.ceil((posicao.y + posicao.altura) * altura) + 2);
+        int[] linha = new int[x1 - x0];
+        for (int y = y0; y < y1; y++) {
+            paginaOriginal.getPixels(linha, 0, linha.length, x0, y, linha.length, 1);
+            for (int cor : linha) if ((cor & 0xffffff) != 0xffffff) return false;
+        }
+        return true;
+    }
+
+    private void sugerirPosicao() {
+        for (float y = 0.78f; y <= 0.95f; y += 0.035f) {
+            for (float x : new float[]{0.66f, 0.50f, 0.33f}) {
+                var posicao = candidata(x, y);
+                if (areaLivre(posicao)) {
+                    posicaoVisivel = posicao;
+                    desenharPosicao();
+                    return;
+                }
+            }
+        }
+        aviso("Não há espaço livre suficiente nessa região da página. Toque em outra área ou use a opção invisível.");
+    }
+
+    private void desenharPosicao() {
+        var posicao = posicaoVisivel;
+        if (orientacaoAssinatura != null) orientacaoAssinatura.setText(posicao == null
+            ? "Invisível. Para mostrar o campo, toque numa área livre próxima à identificação do vereador."
+            : "Campo visível na página " + (posicao.pagina + 1) + ". Confira a posição antes de assinar.");
+        if (posicao == null || posicao.pagina != pagina) {
+            imagem.setImageBitmap(paginaOriginal);
+            return;
+        }
+        Bitmap previa = paginaOriginal.copy(Bitmap.Config.ARGB_8888, true);
+        var desenho = new android.graphics.Canvas(previa);
+        var tinta = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        tinta.setColor(android.graphics.Color.rgb(29, 67, 105));
+        tinta.setStyle(android.graphics.Paint.Style.STROKE);
+        tinta.setStrokeWidth(1);
+        float x = posicao.x * previa.getWidth(), y = posicao.y * previa.getHeight();
+        float largura = posicao.largura * previa.getWidth(), altura = posicao.altura * previa.getHeight();
+        desenho.drawRect(x, y, x + largura, y + altura, tinta);
+        tinta.setStyle(android.graphics.Paint.Style.FILL);
+        tinta.setTextSize(Math.min(altura / 5, largura / 28));
+        desenho.drawText("ASSINADO DIGITALMENTE", x + 5, y + altura * 0.27f, tinta);
+        desenho.drawText("Nome do titular do certificado", x + 5, y + altura * 0.52f, tinta);
+        desenho.drawText("Data e hora da assinatura", x + 5, y + altura * 0.77f, tinta);
+        imagem.setImageBitmap(previa);
     }
 
     private static boolean origem(Uri uri) {
@@ -343,6 +442,7 @@ public final class ReceberPdfActivity extends Activity {
     private void assinar(Uri certificado, char[] senha) {
         assinando = true;
         File original = originalAssinatura;
+        AssinaturaPades.Posicao posicao = posicaoVisivel;
         leitor.execute(() -> {
             File copia = null;
             try (InputStream origem = getContentResolver().openInputStream(certificado)) {
@@ -359,7 +459,7 @@ public final class ReceberPdfActivity extends Activity {
                     copia = File.createTempFile("assinado-", ".pdf", original.getParentFile());
                     com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(getApplicationContext());
                     try (FileOutputStream saida = new FileOutputStream(copia)) {
-                        AssinaturaPades.assinar(original, new java.io.ByteArrayInputStream(bytes, 0, total), senha, saida);
+                        AssinaturaPades.assinar(original, new java.io.ByteArrayInputStream(bytes, 0, total), senha, saida, posicao);
                     }
                 } finally { java.util.Arrays.fill(bytes, (byte) 0); }
                 File pronto = copia;
@@ -372,7 +472,11 @@ public final class ReceberPdfActivity extends Activity {
                 });
             } catch (Exception e) {
                 if (copia != null) copia.delete();
-                runOnUiThread(() -> { assinando = false; aviso("Falha ao assinar. Confira o certificado e a senha."); });
+                runOnUiThread(() -> {
+                    assinando = false;
+                    aviso(posicao == null ? "Falha ao assinar. Confira o certificado e a senha."
+                        : "Falha ao assinar. Confira o certificado, a senha e o espaço do campo visível.");
+                });
             } finally { java.util.Arrays.fill(senha, '\0'); }
         });
     }

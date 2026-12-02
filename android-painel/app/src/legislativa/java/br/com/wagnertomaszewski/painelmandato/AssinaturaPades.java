@@ -18,6 +18,14 @@ import org.bouncycastle.cms.jcajce.JcaSignerInfoGeneratorBuilder;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder;
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream;
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle;
+import com.tom_roush.pdfbox.pdmodel.font.PDType1Font;
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceDictionary;
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream;
+import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.asn1.x500.style.BCStyle;
+import org.bouncycastle.asn1.x500.style.IETFUtils;
 import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -35,7 +43,24 @@ import java.util.List;
 final class AssinaturaPades {
     private AssinaturaPades() {}
 
+    static final class Posicao {
+        final int pagina;
+        final float x, y, largura, altura;
+
+        Posicao(int pagina, float x, float y, float largura, float altura) {
+            this.pagina = pagina;
+            this.x = x;
+            this.y = y;
+            this.largura = largura;
+            this.altura = altura;
+        }
+    }
+
     static void assinar(File original, InputStream pfx, char[] senha, OutputStream destino) throws Exception {
+        assinar(original, pfx, senha, destino, null);
+    }
+
+    static void assinar(File original, InputStream pfx, char[] senha, OutputStream destino, Posicao posicao) throws Exception {
         Provider cripto = new BouncyCastleProvider();
         try {
             KeyStore chaves = KeyStore.getInstance("PKCS12", cripto);
@@ -80,9 +105,12 @@ final class AssinaturaPades {
                 PDSignature assinatura = new PDSignature();
                 assinatura.setFilter(PDSignature.FILTER_ADOBE_PPKLITE);
                 assinatura.setSubFilter(PDSignature.SUBFILTER_ETSI_CADES_DETACHED);
-                assinatura.setSignDate(java.util.Calendar.getInstance());
+                var instante = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("America/Sao_Paulo"));
+                assinatura.setSignDate(instante);
+                if (posicao != null) opcoes.setPage(posicao.pagina);
                 opcoes.setPreferredSignatureSize(32768);
                 pdf.addSignature(assinatura, opcoes);
+                if (posicao != null) aplicarAparencia(pdf, assinatura, titular, instante, posicao);
                 var gravacao = pdf.saveIncrementalForExternalSigning(destino);
                 try (InputStream conteudo = gravacao.getContent()) {
                     gravacao.setSignature(cms.generate(new CMSProcessableByteArray(lerConteudo(conteudo)), false).getEncoded());
@@ -90,6 +118,58 @@ final class AssinaturaPades {
             }
         } finally {
             Arrays.fill(senha, '\0');
+        }
+    }
+
+    private static void aplicarAparencia(PDDocument pdf, PDSignature assinatura, X509Certificate titular,
+                                         java.util.Calendar instante, Posicao posicao) throws Exception {
+        var pagina = pdf.getPage(posicao.pagina);
+        if (pagina.getRotation() != 0) throw new IllegalArgumentException("Use uma página sem rotação.");
+        var recorte = pagina.getCropBox();
+        float largura = recorte.getWidth() * posicao.largura;
+        float altura = recorte.getHeight() * posicao.altura;
+        if (largura < 100 || altura < 28) throw new IllegalArgumentException("Área insuficiente para o campo visível.");
+        var campo = pdf.getSignatureFields().stream()
+            .filter(f -> f.getSignature() != null && f.getSignature().getCOSObject() == assinatura.getCOSObject())
+            .findFirst().orElseThrow(() -> new IllegalStateException("Campo de assinatura indisponível."));
+        var widget = campo.getWidgets().get(0);
+        widget.setRectangle(new PDRectangle(recorte.getLowerLeftX() + recorte.getWidth() * posicao.x,
+            recorte.getLowerLeftY() + recorte.getHeight() * (1 - posicao.y - posicao.altura), largura, altura));
+        widget.setPrinted(true);
+        widget.setHidden(false);
+        widget.setNoView(false);
+        var normal = new PDAppearanceStream(pdf);
+        normal.setBBox(new PDRectangle(largura, altura));
+        normal.setResources(new com.tom_roush.pdfbox.pdmodel.PDResources());
+        var aparencia = new PDAppearanceDictionary();
+        aparencia.setNormalAppearance(normal);
+        widget.setAppearance(aparencia);
+        widget.getCOSObject().setNeedToBeUpdated(true);
+
+        var nomes = X500Name.getInstance(titular.getSubjectX500Principal().getEncoded()).getRDNs(BCStyle.CN);
+        if (nomes.length == 0) throw new IllegalArgumentException("Certificado sem nome de signatário.");
+        String nome = IETFUtils.valueToString(nomes[0].getFirst().getValue())
+            .replaceFirst(":\\s*[0-9]{11,14}\\s*$", "").trim();
+        var formato = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss XXX", java.util.Locale.ROOT);
+        formato.setTimeZone(instante.getTimeZone());
+        String data = formato.format(instante.getTime());
+        var fonte = PDType1Font.HELVETICA;
+        String[] linhas = {"ASSINADO DIGITALMENTE", nome, data};
+        try (var desenho = new PDPageContentStream(pdf, normal)) {
+            desenho.setStrokingColor(29, 67, 105);
+            desenho.setLineWidth(0.6f);
+            desenho.addRect(0.6f, 0.6f, largura - 1.2f, altura - 1.2f);
+            desenho.stroke();
+            desenho.setNonStrokingColor(19, 46, 74);
+            for (int i = 0; i < linhas.length; i++) {
+                float fontePt = Math.min(10, Math.min(altura / 5, (largura - 12) * 1000 / fonte.getStringWidth(linhas[i])));
+                if (fontePt < 5.5f) throw new IllegalArgumentException("Aumente o espaço para o nome do signatário.");
+                desenho.beginText();
+                desenho.setFont(fonte, fontePt);
+                desenho.newLineAtOffset(6, altura * (0.73f - 0.25f * i));
+                desenho.showText(linhas[i]);
+                desenho.endText();
+            }
         }
     }
 

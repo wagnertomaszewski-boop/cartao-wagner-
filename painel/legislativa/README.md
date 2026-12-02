@@ -65,3 +65,11 @@ A implementação é incremental, usa PDFBox-Android (Apache 2.0) e Bouncy Castl
 - Na tela nativa, depois de assinar, salve a cópia no aparelho. Reabra a solicitação em **Aguardando assinatura**, escolha o PDF salvo e toque em **Vincular cópia assinada**. Se estiver na tela aberta a partir de um compartilhamento, use **Escolher outro PDF** no seletor para evitar selecionar o PDF original.
 - O Painel valida a assinatura criptográfica e compara as páginas renderizadas. O PDF recebido e a atualização assinada têm arquivos separados e permanecem vinculados ao mesmo documento. A assinatura ICP-Brasil do PDF de teste de 02/12/2026 foi validada externamente no VALIDAR do ITI. O ambiente hospedado de homologação usa armazenamento temporário e um operador de teste.
 - O botão nativo **Compartilhar cópia assinada** abre o seletor Android. Para o teste, escolha uma conversa própria ou autorizada que receba apenas dados fictícios.
+
+### Assinatura visível no APK de homologação
+
+Na prévia nativa do PDF conferido, abra a página da identificação do vereador. Toque em uma área branca perto da identificação ou em **Sugerir área livre nesta página**. O contorno da prévia indica a posição a confirmar. **Usar assinatura invisível** limpa a posição selecionada. Se a página tiver rotação ou espaço insuficiente, escolha outra página ou use o modo invisível.
+
+O PDF é gravado em revisão incremental. A aparência do campo é produzida antes de calcular a assinatura PAdES e contém o nome do titular e a hora local de Brasília informada pelo aparelho. A chave A1 e sua senha seguem o mesmo processamento local já utilizado pelo app. O Painel confere a integridade, o PDF original e a área visual do campo antes de vincular a cópia. O teste local das assinaturas visíveis requer Python com PyMuPDF (`python3-fitz` no contêiner de homologação).
+
+Valide separadamente um PDF fictício assinado na nova versão com A1 real pelo VALIDAR do ITI. O certificado autofirmado dos testes verifica integridade criptográfica local, sem vínculo com a cadeia ICP-Brasil.

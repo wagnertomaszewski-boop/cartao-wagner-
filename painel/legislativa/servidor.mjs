@@ -114,6 +114,24 @@ async function verificarAssinatura(bytes) {
   }
 }
 
+async function conferirCampoVisivel(original, assinado) {
+  const dir = await mkdtemp(join(tmpdir(), 'intecapp-campo-'));
+  try {
+    const antes = join(dir, 'original.pdf'), depois = join(dir, 'assinado.pdf');
+    await Promise.all([writeFile(antes, original, { mode: 0o600 }), writeFile(depois, assinado, { mode: 0o600 })]);
+    await executar('python3', [fileURLToPath(new URL('conferir-campo-visivel.py', import.meta.url)), antes, depois], {
+      timeout: 10000, maxBuffer: 65536, env: { PATH: process.env.PATH, LC_ALL: 'C' }
+    });
+  } catch (e) {
+    if (e.code === 'ENOENT' || /No module named 'fitz'/.test(e.stderr ?? '')) {
+      throw new Erro(503, 'Conferência de assinatura visível indisponível.');
+    }
+    throw new Erro(400, 'A marca visível deve ocupar apenas um campo de assinatura em área livre do PDF.');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 async function gerarDocx(tipo, conteudo) {
   let docx;
   try {
@@ -320,7 +338,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
             const paginasOriginais = db.prepare('SELECT imagem FROM paginas WHERE id=? ORDER BY pagina').all(id);
             if (paginasOriginais.length !== copia.imagens.length ||
                 copia.imagens.some((img, i) => !img.equals(Buffer.from(paginasOriginais[i].imagem)))) {
-              throw new Erro(400, 'O conteúdo visual do PDF assinado difere do original conferido.');
+              await conferirCampoVisivel(original, bytes);
             }
             doc.assinado = { impressao: createHash('sha256').update(bytes).digest('hex'), verificacao: 'criptografica' };
             doc.estado = 'Assinado';
