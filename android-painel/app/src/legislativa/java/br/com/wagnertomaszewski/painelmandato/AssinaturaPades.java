@@ -1,5 +1,8 @@
 package br.com.wagnertomaszewski.painelmandato;
 
+import com.tom_roush.pdfbox.cos.COSArray;
+import com.tom_roush.pdfbox.cos.COSDictionary;
+import com.tom_roush.pdfbox.cos.COSName;
 import com.tom_roush.pdfbox.pdmodel.PDDocument;
 import com.tom_roush.pdfbox.pdmodel.interactive.digitalsignature.PDSignature;
 import com.tom_roush.pdfbox.pdmodel.interactive.digitalsignature.SignatureOptions;
@@ -142,6 +145,7 @@ final class AssinaturaPades {
         aparencia.setNormalAppearance(normal);
         widget.setAppearance(aparencia);
         widget.getCOSObject().setNeedToBeUpdated(true);
+        vincularCampoNaPagina(pdf, pagina, widget);
 
         var nomes = X500Name.getInstance(titular.getSubjectX500Principal().getEncoded()).getRDNs(BCStyle.CN);
         if (nomes.length == 0) throw new IllegalArgumentException("Certificado sem nome de signatário.");
@@ -167,6 +171,43 @@ final class AssinaturaPades {
                 desenho.newLineAtOffset(6, altura * (0.73f - 0.25f * i));
                 desenho.showText(linhas[i]);
                 desenho.endText();
+            }
+        }
+    }
+
+    private static void vincularCampoNaPagina(PDDocument pdf, com.tom_roush.pdfbox.pdmodel.PDPage pagina,
+            com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationWidget widget) throws java.io.IOException {
+        var anotacoes = pagina.getAnnotations();
+        if (anotacoes.stream().noneMatch(a -> a.getCOSObject() == widget.getCOSObject())) anotacoes.add(widget);
+        widget.setPage(pagina);
+        COSDictionary no = pagina.getCOSObject();
+        if (no.getDictionaryObject(COSName.ANNOTS) instanceof COSArray) {
+            ((COSArray) no.getDictionaryObject(COSName.ANNOTS)).setNeedToBeUpdated(true);
+        }
+        // O writer incremental percorre a árvore do catálogo; marque todo o caminho até a página.
+        var vistos = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<COSDictionary, Boolean>());
+        while (no != null && vistos.add(no)) {
+            no.setNeedToBeUpdated(true);
+            var filhos = no.getDictionaryObject(COSName.KIDS);
+            if (filhos instanceof COSArray) ((COSArray) filhos).setNeedToBeUpdated(true);
+            var pai = no.getDictionaryObject(COSName.PARENT);
+            no = pai instanceof COSDictionary ? (COSDictionary) pai : null;
+        }
+        pdf.getDocumentCatalog().getCOSObject().setNeedToBeUpdated(true);
+    }
+
+    static void conferirCampoGravado(File arquivo, Posicao posicao) throws java.io.IOException {
+        try (PDDocument pdf = PDDocument.load(arquivo)) {
+            var assinaturas = pdf.getSignatureFields();
+            if (assinaturas.size() != 1 || assinaturas.get(0).getSignature() == null) {
+                throw new java.io.IOException("Campo de assinatura indisponível no PDF final.");
+            }
+            var campo = assinaturas.get(0).getWidgets().get(0);
+            var anotacoes = pdf.getPage(posicao.pagina).getAnnotations();
+            if (anotacoes.stream().noneMatch(a -> a.getCOSObject() == campo.getCOSObject()) ||
+                    campo.getRectangle() == null || campo.getRectangle().getWidth() <= 0 ||
+                    campo.getRectangle().getHeight() <= 0 || campo.getNormalAppearanceStream() == null) {
+                throw new java.io.IOException("Campo visível ausente da página assinada.");
             }
         }
     }

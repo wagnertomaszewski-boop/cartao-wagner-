@@ -483,6 +483,7 @@ public final class ReceberPdfActivity extends Activity {
                     try (FileOutputStream saida = new FileOutputStream(copia)) {
                         AssinaturaPades.assinar(original, new java.io.ByteArrayInputStream(bytes, 0, total), senha, saida, posicao);
                     }
+                    AssinaturaPades.conferirCampoGravado(copia, posicao);
                 } finally { java.util.Arrays.fill(bytes, (byte) 0); }
                 File pronto = copia;
                 runOnUiThread(() -> {
