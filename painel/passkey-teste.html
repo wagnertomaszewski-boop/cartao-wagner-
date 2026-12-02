@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste de chave de acesso · Painel do Mandato</title>
+<h1>Teste de chave de acesso</h1>
+<button id="entrar" type="button" disabled>Entrar com chave de acesso</button>
+<form id="senha">
+  <h2>Primeiro acesso</h2>
+  <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
+  <label>Senha <input name="senha" type="password" autocomplete="current-password" required></label>
+  <button type="submit" disabled>Entrar</button>
+</form>
+<form id="mfa" hidden>
+  <label>Código do autenticador <input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>
+  <button type="submit">Confirmar MFA</button>
+</form>
+<button id="cadastrar" type="button" hidden>Cadastrar chave de acesso</button>
+<button id="sair" type="button" hidden>Encerrar sessão de teste</button>
+<p id="estado" role="status"></p>
+<script type="module" src="./passkey-teste.mjs"></script>
+</html>
