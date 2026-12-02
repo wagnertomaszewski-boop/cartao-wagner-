@@ -20,7 +20,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -34,6 +33,7 @@ public final class ReceberPdfActivity extends Activity {
     private final ExecutorService leitor = Executors.newSingleThreadExecutor();
     private File pendente;
     private WebView web;
+    private ValueCallback<Uri[]> seletorPdf;
     private File originalAssinatura;
     private File assinado;
     private boolean assinando;
@@ -49,6 +49,10 @@ public final class ReceberPdfActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if (BuildConfig.CIDADAO_HML || estado != null) { finish(); return; }
         Intent entrada = getIntent();
+        if (Intent.ACTION_MAIN.equals(entrada.getAction())) {
+            abrirPainel();
+            return;
+        }
         Uri uri = Build.VERSION.SDK_INT >= 33
             ? entrada.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class)
             : entrada.getParcelableExtra(Intent.EXTRA_STREAM);
@@ -192,7 +196,7 @@ public final class ReceberPdfActivity extends Activity {
     }
 
     private void abrirPainel() {
-        if (web != null || pendente == null) return;
+        if (web != null) return;
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString() + " MandatoLegislativaAndroid/1");
@@ -215,15 +219,20 @@ public final class ReceberPdfActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> retorno, FileChooserParams params) {
-                if (!origem(Uri.parse(view.getUrl() == null ? "" : view.getUrl())) || pendente == null) {
+                if (!origem(Uri.parse(view.getUrl() == null ? "" : view.getUrl()))) {
                     retorno.onReceiveValue(null);
+                    return true;
+                }
+                if (pendente == null) {
+                    abrirSeletorPdf(retorno);
                     return true;
                 }
                 new AlertDialog.Builder(ReceberPdfActivity.this)
                     .setTitle("Selecionar PDF compartilhado")
                     .setMessage("Usar o PDF que você acabou de visualizar neste documento de homologação?")
                     .setPositiveButton("Selecionar PDF", (d, w) ->
-                        retorno.onReceiveValue(new Uri[]{FileProvider.getUriForFile(ReceberPdfActivity.this, getPackageName() + ".legislativa", pendente)}))
+                        retorno.onReceiveValue(new Uri[]{PdfCompartilhadoProvider.uri(ReceberPdfActivity.this, pendente)}))
+                    .setNeutralButton("Escolher outro PDF", (d, w) -> abrirSeletorPdf(retorno))
                     .setNegativeButton("Cancelar", (d, w) -> retorno.onReceiveValue(null))
                     .setOnCancelListener(d -> retorno.onReceiveValue(null)).show();
                 return true;
@@ -248,7 +257,9 @@ public final class ReceberPdfActivity extends Activity {
                 conexao.setReadTimeout(15000);
                 if (cookie != null) conexao.setRequestProperty("Cookie", cookie);
                 if (conexao.getResponseCode() != 200 || !"application/pdf".equals(conexao.getContentType())) throw new IOException();
-                arquivo = File.createTempFile("conferido-", ".pdf", pendente.getParentFile());
+                File pasta = new File(getCacheDir(), "legislativa");
+                if (!pasta.isDirectory() && !pasta.mkdir()) throw new IOException();
+                arquivo = File.createTempFile("conferido-", ".pdf", pasta);
                 try (InputStream entrada = conexao.getInputStream(); FileOutputStream saida = new FileOutputStream(arquivo)) {
                     copiarPdf(entrada, saida);
                 }
@@ -271,8 +282,29 @@ public final class ReceberPdfActivity extends Activity {
         });
     }
 
+    private void abrirSeletorPdf(ValueCallback<Uri[]> retorno) {
+        if (seletorPdf != null) seletorPdf.onReceiveValue(null);
+        seletorPdf = retorno;
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/pdf"), 3103);
+        } catch (android.content.ActivityNotFoundException falha) {
+            seletorPdf = null;
+            retorno.onReceiveValue(null);
+        }
+    }
+
     @Override public void onActivityResult(int pedido, int resultado, Intent dados) {
         super.onActivityResult(pedido, resultado, dados);
+        if (pedido == 3103) {
+            if (seletorPdf != null) {
+                Uri selecionado = resultado == RESULT_OK && dados != null ? dados.getData() : null;
+                seletorPdf.onReceiveValue(selecionado != null && "content".equals(selecionado.getScheme())
+                    ? new Uri[]{selecionado} : null);
+                seletorPdf = null;
+            }
+            return;
+        }
         if (resultado != RESULT_OK || dados == null || dados.getData() == null) return;
         Uri uri = dados.getData();
         if (!"content".equals(uri.getScheme())) return;
@@ -358,7 +390,7 @@ public final class ReceberPdfActivity extends Activity {
             startActivityForResult(criar, 3102);
         });
         botao(coluna, "Compartilhar cópia assinada", () -> {
-            Uri arquivo = FileProvider.getUriForFile(this, getPackageName() + ".legislativa", assinado);
+            Uri arquivo = PdfCompartilhadoProvider.uri(this, assinado);
             Intent compartilhar = new Intent(Intent.ACTION_SEND).setType("application/pdf")
                 .putExtra(Intent.EXTRA_STREAM, arquivo).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             compartilhar.setClipData(android.content.ClipData.newRawUri("PDF assinado", arquivo));

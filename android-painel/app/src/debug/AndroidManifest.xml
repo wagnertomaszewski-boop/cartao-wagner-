@@ -12,10 +12,8 @@
                 <data android:mimeType="application/pdf" />
             </intent-filter>
         </activity>
-        <provider android:name="androidx.core.content.FileProvider"
+        <provider android:name=".PdfCompartilhadoProvider"
             android:authorities="${applicationId}.legislativa" android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/legislativa_paths" />
-        </provider>
+            android:grantUriPermissions="true" />
     </application>
 </manifest>
