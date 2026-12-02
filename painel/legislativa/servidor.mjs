@@ -188,7 +188,9 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '' }) {
         const [arquivo, tipo] = assets.get(rota);
         return enviar(200, await readFile(new URL(arquivo, import.meta.url)), tipo);
       }
-      if (req.method !== 'GET' && req.headers.origin !== origem) throw new Erro(403, 'Origem obrigatória.');
+      if (req.method !== 'GET' && req.headers.origin !== origem && req.headers['sec-fetch-site'] !== 'same-origin') {
+        throw new Erro(403, 'Origem obrigatória.');
+      }
       if (req.method === 'POST' && rota === '/api/entrar') {
         if (!igual((await json(req)).senha, senha)) throw new Erro(401, 'Código inválido.');
         res.setHeader('Set-Cookie', 'intecapp_demo=' + sessao + '; HttpOnly; SameSite=Strict; Path=/');

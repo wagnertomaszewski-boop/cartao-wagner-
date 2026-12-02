@@ -48,7 +48,12 @@ test('gera, revisa, exporta Word, importa PDF, compara, confirma e mantém trilh
   assert.equal((await api('/api/documentos')).status, 401);
   assert.equal((await api('/api/entrar', { senha }, { Origin: 'https://exemplo.invalid' })).status, 403);
   assert.equal((await api('/api/entrar', { senha: 'errado' })).status, 401);
-  const login = await api('/api/entrar', { senha });
+  assert.equal((await fetch(url + '/api/entrar', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'cross-site' }, body: JSON.stringify({ senha })
+  })).status, 403);
+  const login = await fetch(url + '/api/entrar', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' }, body: JSON.stringify({ senha })
+  });
   assert.equal(login.status, 200);
   cookie = login.headers.get('set-cookie').split(';')[0];
   assert.match(login.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/);
