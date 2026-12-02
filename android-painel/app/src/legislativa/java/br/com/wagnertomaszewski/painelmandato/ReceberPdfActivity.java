@@ -37,6 +37,9 @@ public final class ReceberPdfActivity extends Activity {
     private File originalAssinatura;
     private File assinado;
     private boolean assinando;
+    private boolean modoImagem;
+    private boolean resultadoImagem;
+    private Bitmap assinaturaPropria;
     private boolean carregandoAssinatura;
     private final java.util.BitSet paginasVistas = new java.util.BitSet();
     private int pagina;
@@ -160,11 +163,18 @@ public final class ReceberPdfActivity extends Activity {
             });
             botao(coluna, "Sugerir área livre nesta página", this::sugerirPosicao);
             desenharPosicao();
-            botao(coluna, "Assinar digitalmente", () -> {
+            botao(coluna, "Carregar imagem da minha assinatura", () -> {
+                Intent seletor = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                startActivityForResult(seletor, 3104);
+            });
+            botao(coluna, "Usar minha assinatura salva", this::usarAssinaturaPropria);
+            botao(coluna, "Assinar com certificado digital", () -> {
+                modoImagem = false;
+                desenharPosicao();
                 if (posicaoVisivel == null) {
                     sugerirPosicao();
                     if (posicaoVisivel != null) {
-                        aviso("Confira o retângulo azul e toque novamente em Assinar digitalmente.");
+                        aviso("Confira o retângulo azul e toque novamente em Assinar com certificado digital.");
                     }
                     return;
                 }
@@ -285,6 +295,16 @@ public final class ReceberPdfActivity extends Activity {
         desenho.drawRect(x, y, x + largura, y + altura, tinta);
         tinta.setStyle(android.graphics.Paint.Style.FILL);
         tinta.setTextSize(Math.min(altura / 5, largura / 28));
+        if (modoImagem && assinaturaPropria != null) {
+            float escala = Math.min((largura - 10) / assinaturaPropria.getWidth(),
+                (altura - 6) / assinaturaPropria.getHeight());
+            float w = assinaturaPropria.getWidth() * escala, h = assinaturaPropria.getHeight() * escala;
+            var area = new android.graphics.RectF(x + (largura - w) / 2, y + (altura - h) / 2,
+                x + (largura + w) / 2, y + (altura + h) / 2);
+            desenho.drawBitmap(assinaturaPropria, null, area, new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+            imagem.setImageBitmap(previa);
+            return;
+        }
         desenho.drawText("ASSINADO DIGITALMENTE", x + 5, y + altura * 0.27f, tinta);
         desenho.drawText("Nome do titular do certificado", x + 5, y + altura * 0.52f, tinta);
         desenho.drawText("Data e hora da assinatura", x + 5, y + altura * 0.77f, tinta);
@@ -408,6 +428,7 @@ public final class ReceberPdfActivity extends Activity {
         if (resultado != RESULT_OK || dados == null || dados.getData() == null) return;
         Uri uri = dados.getData();
         if (!"content".equals(uri.getScheme())) return;
+        if (pedido == 3104 && originalAssinatura != null) carregarAssinaturaPropria(uri);
         if (pedido == 3101 && originalAssinatura != null && !assinando) {
             android.widget.EditText senha = new android.widget.EditText(this);
             senha.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -469,6 +490,7 @@ public final class ReceberPdfActivity extends Activity {
                     if (isDestroyed() || isFinishing()) { pronto.delete(); return; }
                     if (assinado != null) assinado.delete();
                     assinado = pronto;
+                    resultadoImagem = false;
                     mostrarAssinado();
                 });
             } catch (Exception e) {
@@ -481,24 +503,152 @@ public final class ReceberPdfActivity extends Activity {
         });
     }
 
+    private android.util.AtomicFile assinaturaSalva() {
+        return new android.util.AtomicFile(new File(getNoBackupFilesDir(), "assinatura-personalizada.png"));
+    }
+
+    private void carregarAssinaturaPropria(Uri uri) {
+        leitor.execute(() -> {
+            try (InputStream entrada = getContentResolver().openInputStream(uri)) {
+                if (entrada == null) throw new IOException();
+                var dados = new java.io.ByteArrayOutputStream();
+                byte[] bloco = new byte[8192];
+                for (int n; (n = entrada.read(bloco)) != -1;) {
+                    if (n > 3 * 1024 * 1024 - dados.size()) throw new IOException();
+                    dados.write(bloco, 0, n);
+                }
+                byte[] bytes = dados.toByteArray();
+                var opcoes = new android.graphics.BitmapFactory.Options();
+                opcoes.inJustDecodeBounds = true;
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opcoes);
+                if (opcoes.outWidth < 1 || opcoes.outHeight < 1 || opcoes.outWidth > 4096 || opcoes.outHeight > 4096 ||
+                    !("image/png".equals(opcoes.outMimeType) || "image/jpeg".equals(opcoes.outMimeType))) throw new IOException();
+                opcoes.inJustDecodeBounds = false;
+                opcoes.inSampleSize = Math.max(opcoes.outWidth, opcoes.outHeight) > 2048 ? 4 : 2;
+                Bitmap bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opcoes);
+                if (bitmap == null) throw new IOException();
+                var arquivo = assinaturaSalva();
+                var saida = arquivo.startWrite();
+                try {
+                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, saida)) throw new IOException();
+                    arquivo.finishWrite(saida);
+                } catch (IOException | RuntimeException erro) {
+                    arquivo.failWrite(saida);
+                    throw erro;
+                }
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    assinaturaPropria = bitmap;
+                    modoImagem = true;
+                    if (posicaoVisivel == null) sugerirPosicao();
+                    else desenharPosicao();
+                    aviso("Imagem salva neste aparelho. Confira a posição e toque em Usar minha assinatura salva.");
+                });
+            } catch (IOException | RuntimeException erro) {
+                runOnUiThread(() -> aviso("Selecione uma imagem PNG ou JPEG válida de até 3 MB e 4096 px por lado."));
+            }
+        });
+    }
+
+    private void usarAssinaturaPropria() {
+        if (assinaturaPropria == null) {
+            try (InputStream arquivo = assinaturaSalva().openRead()) {
+                assinaturaPropria = android.graphics.BitmapFactory.decodeStream(arquivo);
+            } catch (IOException erro) {
+                aviso("Carregue primeiro a imagem da sua assinatura.");
+                return;
+            }
+        }
+        if (assinaturaPropria == null) {
+            aviso("Carregue novamente a imagem da sua assinatura.");
+            return;
+        }
+        boolean primeiraPrevia = !modoImagem;
+        modoImagem = true;
+        if (posicaoVisivel == null) {
+            sugerirPosicao();
+            return;
+        }
+        desenharPosicao();
+        if (primeiraPrevia) {
+            aviso("Confira a posição da imagem e toque novamente em Usar minha assinatura salva.");
+            return;
+        }
+        if (paginasVistas.cardinality() != total) {
+            aviso("Visualize todas as páginas antes de confirmar.");
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle("Aplicar assinatura personalizada?")
+            .setMessage("A imagem será inserida na página " + (posicaoVisivel.pagina + 1)
+                + ". A cópia ficará sem assinatura digital por certificado.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Aplicar imagem", (d, w) -> aplicarAssinaturaPropria()).show();
+    }
+
+    private void aplicarAssinaturaPropria() {
+        if (assinando || posicaoVisivel == null || assinaturaPropria == null) return;
+        assinando = true;
+        File original = originalAssinatura;
+        var posicao = posicaoVisivel;
+        Bitmap bitmap = assinaturaPropria;
+        leitor.execute(() -> {
+            File copia = null;
+            try {
+                com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(getApplicationContext());
+                copia = File.createTempFile("assinado-", ".pdf", original.getParentFile());
+                try (var pdf = com.tom_roush.pdfbox.pdmodel.PDDocument.load(original)) {
+                    if (pdf.isEncrypted() || !pdf.getSignatureDictionaries().isEmpty()) throw new IOException();
+                    var paginaPdf = pdf.getPage(posicao.pagina);
+                    if (paginaPdf.getRotation() != 0) throw new IOException();
+                    var recorte = paginaPdf.getCropBox();
+                    float largura = recorte.getWidth() * posicao.largura, altura = recorte.getHeight() * posicao.altura;
+                    float escala = Math.min((largura - 10) / bitmap.getWidth(), (altura - 6) / bitmap.getHeight());
+                    if (escala <= 0) throw new IOException();
+                    float w = bitmap.getWidth() * escala, h = bitmap.getHeight() * escala;
+                    float x = recorte.getLowerLeftX() + recorte.getWidth() * posicao.x + (largura - w) / 2;
+                    float y = recorte.getLowerLeftY() + recorte.getHeight() * (1 - posicao.y - posicao.altura) + (altura - h) / 2;
+                    var imagemPdf = com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory.createFromImage(pdf, bitmap);
+                    try (var quadro = new com.tom_roush.pdfbox.pdmodel.PDPageContentStream(pdf, paginaPdf,
+                        com.tom_roush.pdfbox.pdmodel.PDPageContentStream.AppendMode.APPEND, true, true)) {
+                        quadro.drawImage(imagemPdf, x, y, w, h);
+                    }
+                    pdf.save(copia);
+                }
+                File pronto = copia;
+                runOnUiThread(() -> {
+                    assinando = false;
+                    if (isDestroyed() || isFinishing()) { pronto.delete(); return; }
+                    if (assinado != null) assinado.delete();
+                    assinado = pronto;
+                    resultadoImagem = true;
+                    mostrarAssinado();
+                });
+            } catch (IOException | RuntimeException erro) {
+                if (copia != null) copia.delete();
+                runOnUiThread(() -> { assinando = false; aviso("Não foi possível aplicar a imagem. Tente uma página sem rotação."); });
+            }
+        });
+    }
+
     private void mostrarAssinado() {
         LinearLayout coluna = new LinearLayout(this);
         coluna.setOrientation(LinearLayout.VERTICAL);
         coluna.setFitsSystemWindows(true);
         TextView texto = new TextView(this);
-        texto.setText("Cópia assinada no dispositivo. Verifique a cadeia ICP-Brasil no VALIDAR do ITI (validar.iti.gov.br).");
+        texto.setText(resultadoImagem ? "Cópia com a sua imagem. Sem assinatura digital por certificado."
+            : "Cópia assinada no dispositivo. Verifique a cadeia ICP-Brasil no VALIDAR do ITI (validar.iti.gov.br).");
         coluna.addView(texto);
-        botao(coluna, "Salvar cópia assinada", () -> {
+        botao(coluna, "Salvar cópia", () -> {
             Intent criar = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("application/pdf").putExtra(Intent.EXTRA_TITLE, "documento-assinado.pdf");
+                .setType("application/pdf").putExtra(Intent.EXTRA_TITLE, resultadoImagem ? "documento-assinatura-personalizada.pdf" : "documento-assinado.pdf");
             startActivityForResult(criar, 3102);
         });
-        botao(coluna, "Compartilhar cópia assinada", () -> {
+        botao(coluna, "Compartilhar cópia", () -> {
             Uri arquivo = PdfCompartilhadoProvider.uri(this, assinado);
             Intent compartilhar = new Intent(Intent.ACTION_SEND).setType("application/pdf")
                 .putExtra(Intent.EXTRA_STREAM, arquivo).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             compartilhar.setClipData(android.content.ClipData.newRawUri("PDF assinado", arquivo));
-            startActivity(Intent.createChooser(compartilhar, "Compartilhar PDF assinado"));
+            startActivity(Intent.createChooser(compartilhar, "Compartilhar PDF"));
         });
         botao(coluna, "Fechar", this::finish);
         setContentView(coluna);

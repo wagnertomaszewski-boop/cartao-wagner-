@@ -151,7 +151,8 @@ final class AssinaturaPades {
         formato.setTimeZone(instante.getTimeZone());
         String data = formato.format(instante.getTime());
         var fonte = PDType1Font.HELVETICA;
-        String[] linhas = {"ASSINADO DIGITALMENTE", nome, data};
+        String[] linhas = {temPoliticaIcpBrasil(titular) ? "ASSINADO DIGITALMENTE · ICP-BRASIL" : "ASSINADO DIGITALMENTE",
+            nome, data};
         try (var desenho = new PDPageContentStream(pdf, normal)) {
             desenho.setStrokingColor(29, 67, 105);
             desenho.setLineWidth(0.6f);
@@ -168,6 +169,21 @@ final class AssinaturaPades {
                 desenho.endText();
             }
         }
+    }
+
+    private static boolean temPoliticaIcpBrasil(X509Certificate titular) {
+        byte[] extensao = titular.getExtensionValue("2.5.29.32");
+        if (extensao == null) return false;
+        try {
+            var bytes = org.bouncycastle.asn1.ASN1OctetString.getInstance(extensao).getOctets();
+            var politicas = org.bouncycastle.asn1.x509.CertificatePolicies.getInstance(bytes);
+            for (var politica : politicas.getPolicyInformation()) {
+                if (politica.getPolicyIdentifier().getId().startsWith("2.16.76.1.2.")) return true;
+            }
+        } catch (IllegalArgumentException erro) {
+            return false;
+        }
+        return false;
     }
 
     private static byte[] lerConteudo(InputStream entrada) throws java.io.IOException {
