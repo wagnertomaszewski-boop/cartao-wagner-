@@ -49,6 +49,9 @@
     <details id="versoes"><summary>Versões salvas</summary><div id="listaVersoes"></div></details>
     <div id="operacoes">
       <a id="docx" hidden>Baixar Word editável</a>
+      <button type="button" id="prepararWord" hidden>Preparar Word para compartilhar</button>
+      <button type="button" id="compartilharWord" hidden>Compartilhar Word</button>
+      <p id="ajudaWord" hidden>Para baixar o Word no celular, abra a homologação no Chrome. Depois, compartilhe o arquivo pelo WhatsApp.</p>
       <button id="proximo" type="button" hidden></button>
       <button id="arquivar" type="button" hidden>Arquivar</button>
     </div>
@@ -79,6 +82,12 @@
       </div>
       <p id="assinatura"></p>
       <a id="assinarAndroid" hidden>Assinar digitalmente</a>
+      <div id="vinculoAssinado" hidden>
+        <label for="arquivoAssinado">PDF assinado salvo no aparelho</label>
+        <input id="arquivoAssinado" type="file" accept="application/pdf,.pdf">
+        <button type="button" id="vincularAssinado">Vincular cópia assinada</button>
+      </div>
+      <a id="baixarAssinado" hidden>Baixar PDF assinado vinculado</a>
     </section>
     <details id="auditoria"><summary>Histórico de ações</summary><ul id="eventos"></ul></details>
   </section>

@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
-let selecaoPdf;
+let selecaoPdf, wordPreparado;
+const androidNativo = navigator.userAgent.endsWith(' MandatoLegislativaAndroid/1');
 let amostra, documentos = [], atual, ia = false, ocupado = false;
 const proximos = { Revisado: 'Enviado à assessoria', Revisada: 'Enviado à assessoria', 'Enviado à assessoria': 'Aguardando PDF definitivo', 'Conferência concluída': 'Aguardando assinatura' };
 const data = valor => new Date(valor).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -90,7 +91,15 @@ function abrir(doc) {
     $('listaVersoes').append(bloco);
   });
   $('versoes').hidden = !doc.revisoes.length;
-  $('docx').hidden = !doc.aprovada;
+  wordPreparado = null;
+  $('compartilharWord').hidden = true;
+  $('docx').hidden = !doc.aprovada || androidNativo;
+  $('prepararWord').hidden = !doc.aprovada || androidNativo || !navigator.canShare;
+  $('ajudaWord').hidden = !doc.aprovada || !androidNativo;
+  $('arquivoAssinado').value = '';
+  $('vinculoAssinado').hidden = doc.estado !== 'Aguardando assinatura';
+  $('baixarAssinado').hidden = !doc.assinado;
+  $('baixarAssinado').href = url('assinado');
   $('docx').href = url('docx');
   $('proximo').hidden = !proximos[doc.estado];
   $('proximo').textContent = ({
@@ -111,7 +120,7 @@ function abrir(doc) {
 function mostrarPdf(doc) {
   $('pdf').href = url('pdf');
   $('assinarAndroid').hidden = !doc.pdf.confirmado || doc.estado !== 'Aguardando assinatura' ||
-    !navigator.userAgent.endsWith(' MandatoLegislativaAndroid/1');
+    !androidNativo;
   $('assinarAndroid').href = url('pdf-para-assinar');
   $('paginacao').textContent = doc.pdf.paginas + ' página(s)';
   $('paginas').replaceChildren();
@@ -128,7 +137,7 @@ function mostrarPdf(doc) {
   $('confirmar').disabled = true;
   $('numero').value = doc.numero || doc.pdf.numeroSugerido || '';
   $('assinatura').textContent = doc.pdf.confirmado ?
-    'Conferência registrada.' : 'Registre a conferência antes da etapa de assinatura.';
+    (doc.assinado ? 'Cópia vinculada. Integridade criptográfica verificada.' : 'Conferência registrada.') : 'Registre a conferência antes da etapa de assinatura.';
 }
 
 function mostrarDiferencas(destino, comparacao) {
@@ -206,6 +215,28 @@ $('revisar').onclick = acao(() => alterar('versao', { texto: $('minuta').value, 
 $('proximo').onclick = acao(() => alterar('estado', { estado: proximos[atual.estado] }));
 $('arquivar').onclick = acao(async () => {
   if (confirm('Arquivar este documento?')) await alterar('estado', { estado: 'Arquivado' });
+});
+$('prepararWord').onclick = acao(async () => {
+  const resposta = await fetch(url('docx'), { redirect: 'error' });
+  if (!resposta.ok) throw Error('Não foi possível abrir o Word revisado.');
+  const blob = await resposta.blob();
+  const arquivo = new File([blob], 'minuta-legislativa.docx', { type: blob.type });
+  if (!navigator.canShare({ files: [arquivo] })) {
+    throw Error('Baixe o Word e compartilhe pelo gerenciador de arquivos.');
+  }
+  wordPreparado = arquivo;
+  $('compartilharWord').hidden = false;
+  $('compartilharWord').focus();
+});
+$('compartilharWord').onclick = acao(async () => {
+  if (!wordPreparado) return;
+  try { await navigator.share({ files: [wordPreparado] }); }
+  catch (e) { if (e.name !== 'AbortError') throw e; }
+});
+$('vincularAssinado').onclick = acao(async () => {
+  const arquivo = $('arquivoAssinado').files[0];
+  if (!arquivo || !/\.pdf$/i.test(arquivo.name)) throw Error('Selecione o PDF assinado salvo no aparelho.');
+  atualizar(await api(url('assinado'), arquivo));
 });
 $('importar').onclick = acao(async () => {
   const arquivo = $('arquivo').files[0];

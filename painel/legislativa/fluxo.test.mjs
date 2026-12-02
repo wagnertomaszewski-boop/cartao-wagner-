@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { iniciar } from './servidor.mjs';
@@ -86,7 +87,7 @@ test('gera, revisa, exporta Word, importa PDF, compara, confirma e mantém trilh
   assert.deepEqual(Buffer.from(await download.arrayBuffer()), original);
   const autenticado = cookie;
   cookie = null;
-  for (const acao of ['pdf', 'pagina/1', 'docx', 'auditoria']) assert.equal((await api(rota + acao)).status, 401);
+  for (const acao of ['assinado', 'pdf', 'pagina/1', 'docx', 'auditoria']) assert.equal((await api(rota + acao)).status, 401);
   cookie = autenticado;
   await alterar('confirmar', { confirmado: false }, 409);
   await alterar('confirmar', { confirmado: true, numero: '123/2026' });
@@ -96,10 +97,30 @@ test('gera, revisa, exporta Word, importa PDF, compara, confirma e mantém trilh
   await alterar('estado', { estado: 'Aguardando assinatura' });
   assert.deepEqual(Buffer.from(await (await api(rota + 'pdf-para-assinar')).arrayBuffer()), original);
   await alterar('estado', { estado: 'Assinado' }, 409);
+  assert.equal((await api(rota + 'assinado')).status, 404);
+  assert.equal((await api(rota + 'assinado', original)).status, 400);
+  assert.equal((await api(rota + 'assinado', Buffer.concat([original, Buffer.from('assinatura falsa')]))).status, 400);
+  const fixture = await readFile(new URL('./test-fixtures/pdf-ficticio-assinado.b64', import.meta.url), 'ascii');
+  const assinado = gunzipSync(Buffer.from(fixture, 'base64'));
+  assert.equal((await api(rota + 'assinado', assinado, { 'Content-Type': 'application/x-pkcs12' })).status, 415);
+  const corrompido = Buffer.from(assinado);
+  const posicao = corrompido.indexOf(Buffer.from('/ByteRange'));
+  assert.ok(posicao > original.length);
+  corrompido[posicao + '/Byte'.length] = 88;
+  assert.equal((await api(rota + 'assinado', corrompido)).status, 400);
+  resposta = await api(rota + 'assinado', assinado);
+  assert.equal(resposta.status, 201);
+  doc = await resposta.json();
+  assert.equal(doc.estado, 'Assinado');
+  assert.equal(doc.solicitacao, amostra.id);
+  assert.deepEqual(Buffer.from(await (await api(rota + 'pdf')).arrayBuffer()), original);
+  assert.deepEqual(Buffer.from(await (await api(rota + 'assinado')).arrayBuffer()), assinado);
+  assert.equal((await api(rota + 'assinado', assinado)).status, 409);
   await alterar('estado', { estado: 'Arquivado' });
+  assert.deepEqual(Buffer.from(await (await api(rota + 'assinado')).arrayBuffer()), assinado);
   const trilha = await (await api(rota + 'auditoria')).json();
   assert.deepEqual(trilha.map(x => x.acao), ['criado', 'versao_salva', 'revisado', 'Enviado à assessoria',
-    'Aguardando PDF definitivo', 'pdf_importado', 'pdf_conferido', 'Aguardando assinatura', 'Arquivado']);
+    'Aguardando PDF definitivo', 'pdf_importado', 'pdf_conferido', 'Aguardando assinatura', 'pdf_assinado_vinculado', 'Arquivado']);
 });
 
 test('homologação restringe origem e exige sessão para abrir dados fictícios', async t => {

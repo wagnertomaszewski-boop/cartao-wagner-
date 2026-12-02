@@ -91,6 +91,29 @@ async function lerPdf(bytes) {
   }
 }
 
+async function verificarAssinatura(bytes) {
+  const dir = await mkdtemp(join(tmpdir(), 'intecapp-assinatura-'));
+  try {
+    const arquivo = join(dir, 'assinado.pdf');
+    await writeFile(arquivo, bytes, { mode: 0o600 });
+    const { stdout } = await executar('pdfsig', ['-nocert', arquivo], {
+      timeout: 8000, maxBuffer: 65536, env: { PATH: process.env.PATH, LC_ALL: 'C' }
+    });
+    if ((stdout.match(/^Signature #\d+:/gm) ?? []).length !== 1 ||
+        !/^  - Signature Type: ETSI\.CAdES\.detached$/m.test(stdout) ||
+        !/^  - Total document signed$/m.test(stdout) ||
+        !stdout.trimEnd().endsWith('\n  - Signature Validation: Signature is Valid.')) {
+      throw new Erro(400, 'A assinatura criptográfica não cobre o PDF inteiro.');
+    }
+  } catch (e) {
+    if (e instanceof Erro) throw e;
+    if (e.code === 'ENOENT') throw new Erro(503, 'Verificador de assinatura indisponível.');
+    throw new Erro(400, 'Não foi possível verificar a assinatura criptográfica do PDF.');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 async function gerarDocx(tipo, conteudo) {
   let docx;
   try {
@@ -152,6 +175,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
     PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS documentos (id TEXT PRIMARY KEY, dados TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS pdfs (id TEXT PRIMARY KEY REFERENCES documentos(id), arquivo BLOB NOT NULL);
+    CREATE TABLE IF NOT EXISTS pdfs_assinados (id TEXT PRIMARY KEY REFERENCES pdfs(id), arquivo BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS paginas (id TEXT REFERENCES pdfs(id), pagina INTEGER, imagem BLOB, PRIMARY KEY(id,pagina));
     CREATE TABLE IF NOT EXISTS auditoria (id TEXT, data TEXT, acao TEXT, ator TEXT);
   `);
@@ -242,7 +266,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
         registrar(doc, 'criado');
         return enviar(201, doc);
       }
-      const alvo = rota.match(/^\/api\/documentos\/([a-f0-9-]{36})\/(versao|docx|estado|pdf|previa-pdf|pdf-para-assinar|pagina|confirmar|auditoria)(?:\/(\d+))?$/);
+      const alvo = rota.match(/^\/api\/documentos\/([a-f0-9-]{36})\/(versao|docx|estado|pdf|assinado|previa-pdf|pdf-para-assinar|pagina|confirmar|auditoria)(?:\/(\d+))?$/);
       if (!alvo || (alvo[3] && alvo[2] !== 'pagina')) throw new Erro(404, 'Ação não encontrada.');
       const [, id, acao, pagina] = alvo;
       const doc = carregar(id);
@@ -260,6 +284,12 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
         res.setHeader('Content-Disposition', 'attachment; filename="documento-recebido.pdf"');
         return enviar(200, pdf.arquivo, 'application/pdf');
       }
+      if (req.method === 'GET' && acao === 'assinado') {
+        const pdf = db.prepare('SELECT arquivo FROM pdfs_assinados WHERE id=?').get(id);
+        if (!pdf) throw new Erro(404, 'PDF assinado pendente.');
+        res.setHeader('Content-Disposition', 'attachment; filename="documento-assinado.pdf"');
+        return enviar(200, pdf.arquivo, 'application/pdf');
+      }
       if (req.method === 'GET' && acao === 'pagina' && pagina) {
         const linha = db.prepare('SELECT imagem FROM paginas WHERE id=? AND pagina=?').get(id, Number(pagina));
         if (!linha) throw new Erro(404, 'Página indisponível.');
@@ -272,6 +302,40 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
       if (ativos.has(id)) throw new Erro(409, 'Já existe uma alteração em andamento.');
       ativos.add(id);
       try {
+        if (acao === 'assinado') {
+          if (doc.estado !== 'Aguardando assinatura' || !doc.pdf?.confirmado) {
+            throw new Erro(409, 'Esta solicitação não está aguardando o PDF assinado.');
+          }
+          if (req.headers['content-type'] !== 'application/pdf') throw new Erro(415, 'Selecione somente o PDF assinado.');
+          if (ativos.has('verificar-assinado')) throw new Erro(409, 'Aguarde a verificação em curso.');
+          ativos.add('verificar-assinado');
+          try {
+            const bytes = await corpo(req, limitePdf + 1024 * 1024);
+            const original = Buffer.from(db.prepare('SELECT arquivo FROM pdfs WHERE id=?').get(id).arquivo);
+            if (bytes.length <= original.length || !bytes.subarray(0, original.length).equals(original)) {
+              throw new Erro(400, 'O arquivo não é uma atualização de assinatura do PDF recebido nesta solicitação.');
+            }
+            await verificarAssinatura(bytes);
+            const copia = await lerPdf(bytes);
+            const paginasOriginais = db.prepare('SELECT imagem FROM paginas WHERE id=? ORDER BY pagina').all(id);
+            if (paginasOriginais.length !== copia.imagens.length ||
+                copia.imagens.some((img, i) => !img.equals(Buffer.from(paginasOriginais[i].imagem)))) {
+              throw new Erro(400, 'O conteúdo visual do PDF assinado difere do original conferido.');
+            }
+            doc.assinado = { impressao: createHash('sha256').update(bytes).digest('hex'), verificacao: 'criptografica' };
+            doc.estado = 'Assinado';
+            db.exec('BEGIN');
+            try {
+              db.prepare('INSERT INTO pdfs_assinados VALUES (?,?)').run(id, bytes);
+              registrar(doc, 'pdf_assinado_vinculado');
+              db.exec('COMMIT');
+            } catch (e) {
+              db.exec('ROLLBACK');
+              throw e;
+            }
+            return enviar(201, doc);
+          } finally { ativos.delete('verificar-assinado'); }
+        }
         if (['pdf', 'previa-pdf'].includes(acao) && doc.estado === 'Aguardando PDF definitivo') {
           if (publico && (ativos.has('pdf') || db.prepare('SELECT count(*) AS total FROM pdfs').get().total >= 8)) {
             throw new Erro(409, 'Há uma importação em curso ou a homologação chegou ao limite de PDFs.');
@@ -322,7 +386,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
         } else if (acao === 'estado') {
           const proximos = { Revisado: 'Enviado à assessoria', Revisada: 'Enviado à assessoria', 'Enviado à assessoria': 'Aguardando PDF definitivo', 'Conferência concluída': 'Aguardando assinatura' };
           if (proximos[doc.estado] && entrada.estado === proximos[doc.estado]) doc.estado = entrada.estado;
-          else if (entrada.estado === 'Arquivado' && !['Arquivado', 'Assinado'].includes(doc.estado)) doc.estado = 'Arquivado';
+          else if (entrada.estado === 'Arquivado' && doc.estado !== 'Arquivado') doc.estado = 'Arquivado';
           else throw new Erro(409, 'Transição de estado inválida.');
           registrar(doc, doc.estado);
         } else if (acao === 'confirmar' && ['PDF recebido', 'Aguardando assinatura'].includes(doc.estado) && !doc.pdf.confirmado && entrada.confirmado === true) {
