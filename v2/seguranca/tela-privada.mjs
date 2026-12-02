@@ -12,7 +12,58 @@ const acompanhamento=criarContratoRecuperacaoCidadao(api);
 const avisar=(id,t)=>{const el=$(id);el.className='notice';el.style.display='block';el.textContent=t;};
 const selecao=criarSelecaoLocalizacao();
 const galeria=criarVisualizadorFotos($('rListaAnexosSeguros'),id=>{if(!acesso)throw Error('Consulte novamente.');return api.baixar({...acesso,arquivoId:id});});
-const camera=document.createElement('input');camera.type='file';camera.accept='image/jpeg,image/png';camera.setAttribute('capture','environment');camera.id='fotoCamera';const cameraLabel=document.createElement('label');cameraLabel.htmlFor=camera.id;cameraLabel.textContent='Tirar fotografia pela câmera';$('anexo').parentElement.append(cameraLabel,camera);
+const arquivosSelecionados=[];
+const entrada=$('anexo');
+const areaAnexos=entrada.parentElement;
+const camera=document.createElement('input');
+camera.type='file';
+camera.accept='image/jpeg,image/png';
+camera.setAttribute('capture','environment');
+camera.id='fotoCamera';
+const estadoSelecao=document.createElement('p');
+estadoSelecao.setAttribute('role','status');
+const listaSelecao=document.createElement('ul');
+listaSelecao.style.textAlign='left';
+listaSelecao.style.overflowWrap='anywhere';
+areaAnexos.querySelector('.muted').textContent='Adicione até 20 arquivos JPEG, PNG ou PDF de até 10 MB cada.';
+for(const [campo,rotulo] of [[entrada,'Escolher fotos ou PDFs'],[camera,'Tirar foto']]){
+ const botao=document.createElement('button');
+ botao.type='button';
+ botao.textContent=rotulo;
+ botao.onclick=()=>{if(!ocupado&&!pendentes.length)campo.click();};
+ campo.hidden=true;
+ areaAnexos.append(botao,campo);
+ campo.addEventListener('change',()=>{
+  const novos=Array.from(campo.files);
+  campo.value='';
+  if(ocupado||pendentes.length||!novos.length)return;
+  try{
+   validarSelecaoArquivos([...arquivosSelecionados,...novos]);
+   arquivosSelecionados.push(...novos);
+   mostrarSelecao();
+  }catch(e){estadoSelecao.textContent=e.message+' A seleção anterior foi mantida.';}
+ });
+}
+areaAnexos.append(estadoSelecao,listaSelecao);
+function mostrarSelecao(){
+ estadoSelecao.textContent=arquivosSelecionados.length+' de 20 arquivos selecionados.';
+ listaSelecao.replaceChildren();
+ arquivosSelecionados.forEach((arquivo,indice)=>{
+  const item=document.createElement('li');
+  const remover=document.createElement('button');
+  remover.type='button';
+  remover.textContent='Remover';
+  remover.setAttribute('aria-label','Remover '+arquivo.name);
+  remover.onclick=()=>{
+   if(ocupado||pendentes.length)return;
+   arquivosSelecionados.splice(indice,1);
+   mostrarSelecao();
+  };
+  item.append(arquivo.name+' ',remover);
+  listaSelecao.append(item);
+ });
+}
+mostrarSelecao();
 const local=document.createElement('section');local.className='card';local.innerHTML='<strong>Localização do problema (opcional)</strong><p class="muted">Autorize o GPS ou escolha o ponto no mapa. Você também pode enviar sem localização.</p><button type="button" id="usarGpsPrivado">Usar localização atual</button> <button type="button" id="mapaPrivado">Marcar no mapa</button> <button type="button" id="semLocalizacao">Remover ponto</button><p id="estadoLocal" role="status">Sem localização</p><div id="mapaEscolha" style="height:310px" hidden></div><button type="button" id="confirmarMapa" hidden>Confirmar ponto escolhido</button>';$('localidade').after(local);
 const estado=()=>{const p=selecao.ler();$('estadoLocal').textContent=p?(p.localizacaoOrigem==='gps'?'GPS autorizado':'Ponto manual')+': '+p.latitude+', '+p.longitude:'Sem localização; o envio continua permitido.';};
 $('usarGpsPrivado').onclick=()=>{if(!navigator.geolocation){avisar('mensagem','GPS indisponível; use o mapa ou envie sem localização.');return;}const token=selecao.iniciarGps();navigator.geolocation.getCurrentPosition(p=>{if(selecao.gps(token,p.coords))estado();},()=>{$('estadoLocal').textContent='Permissão negada ou GPS indisponível. Marque no mapa ou envie sem localização.';},{enableHighAccuracy:true,maximumAge:0,timeout:15000});};
@@ -39,6 +90,8 @@ function adicionarCopia(campo){
 const progresso=document.createElement('progress');progresso.hidden=true;progresso.setAttribute('aria-label','Arquivos enviados');recibo.append(progresso);
 function finalizarFormulario(){
  $('formSolicitacao').reset();
+ arquivosSelecionados.length=0;
+ mostrarSelecao();
  selecao.limpar();
  operacaoId=crypto.randomUUID();
 }
@@ -49,13 +102,13 @@ async function anexar(){
   const arquivo=pendentes[0];avisar('estadoAnexosRecibo','Preparando '+arquivo.name+'…');
   const anexo=await prepararAnexo(arquivo);
   avisar('estadoAnexosRecibo','Enviando arquivo '+(progresso.value+1)+' de '+progresso.max+'…');
-  await api.anexar({...acesso,...anexo});
+  await api.anexar({protocolo:cadastro.protocolo,chave:cadastro.chaveInicial,...anexo});
   pendentes.shift();progresso.value++;
  }
  $('repetirAnexos').hidden=true;avisar('estadoAnexosRecibo','Todos os arquivos foram enviados.');
 }
 $('repetirAnexos').onclick=async()=>{if(ocupado)return;ocupado=true;try{await anexar();finalizarFormulario();}catch(e){avisar('estadoAnexosRecibo',e.message);}finally{ocupado=false;}};
-$('formSolicitacao').onsubmit=async e=>{e.preventDefault();if(ocupado)return;if(pendentes.length&&acesso){recibo.scrollIntoView({block:'start'});return;}ocupado=true;$('botaoEnviar').disabled=true;try{pendentes=validarSelecaoArquivos([...$('anexo').files,...camera.files]);const p=selecao.ler(),cat=document.querySelector('.cat.active')?.dataset.cat||'';cadastro=await api.cadastrar({operacaoId,p_nome:$('nome').value,p_whatsapp:$('whatsapp').value,p_localidade:$('localidade').value,p_assunto:(cat?cat+' — ':'')+$('assunto').value,p_descricao:$('descricao').value,...(p?{...p,localizacaoAutorizada:true}:{})});acesso={protocolo:cadastro.protocolo,chave:cadastro.chaveInicial};$('protocoloEmitido').textContent='Protocolo: '+acesso.protocolo;$('chaveEmitida').value=acesso.chave;recibo.hidden=false;$('estadoAnexosRecibo').style.display='none';$('repetirAnexos').hidden=true;progresso.hidden=true;recibo.focus({preventScroll:true});recibo.scrollIntoView({block:'start'});avisar('mensagem','Solicitação registrada. Seu protocolo e sua chave estão abaixo.');try{await anexar();}catch(e){$('repetirAnexos').hidden=false;avisar('estadoAnexosRecibo','Solicitação salva. Há anexos pendentes; use Reenviar anexos pendentes.');}if(!pendentes.length)finalizarFormulario();}catch(e){avisar('mensagem',e.message);}finally{ocupado=false;$('botaoEnviar').disabled=false;}};
+$('formSolicitacao').onsubmit=async e=>{e.preventDefault();if(ocupado)return;if(pendentes.length&&cadastro){recibo.scrollIntoView({block:'start'});return;}ocupado=true;$('botaoEnviar').disabled=true;try{const arquivos=validarSelecaoArquivos(arquivosSelecionados);const p=selecao.ler(),cat=document.querySelector('.cat.active')?.dataset.cat||'';cadastro=await api.cadastrar({operacaoId,p_nome:$('nome').value,p_whatsapp:$('whatsapp').value,p_localidade:$('localidade').value,p_assunto:(cat?cat+' — ':'')+$('assunto').value,p_descricao:$('descricao').value,...(p?{...p,localizacaoAutorizada:true}:{})});pendentes=arquivos;acesso={protocolo:cadastro.protocolo,chave:cadastro.chaveInicial};$('protocoloEmitido').textContent='Protocolo: '+acesso.protocolo;$('chaveEmitida').value=acesso.chave;recibo.hidden=false;$('estadoAnexosRecibo').style.display='none';$('repetirAnexos').hidden=true;progresso.hidden=true;recibo.focus({preventScroll:true});recibo.scrollIntoView({block:'start'});avisar('mensagem','Solicitação registrada. Seu protocolo e sua chave estão abaixo.');try{await anexar();}catch(e){$('repetirAnexos').hidden=false;avisar('estadoAnexosRecibo','Solicitação salva. '+pendentes.length+' arquivo(s) pendente(s). '+e.message+' Use Reenviar anexos pendentes.');}if(!pendentes.length)finalizarFormulario();}catch(e){avisar('mensagem',e.message);}finally{ocupado=false;$('botaoEnviar').disabled=false;}};
 function documento(f){const b=document.createElement('button');b.type='button';b.className='arquivo-acao';b.textContent='Baixar arquivo: '+f.nome;b.onclick=async()=>{b.disabled=true;try{if(!acesso)throw Error('Consulte novamente.');const r=await api.baixar({...acesso,arquivoId:f.id}),bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:r.mime})),a=document.createElement('a');a.href=url;a.download=r.nome;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){avisar('erroAnexoV2',e.message);}finally{b.disabled=false;}};$('rListaAnexosSeguros').append(b);}
 function limparResultado(){
  acesso=null;
@@ -158,7 +211,7 @@ pedirCodigo.onclick=async()=>{
  }
 };
 $('validarTemporario').onclick=async()=>{try{const r=await api.validarNavegador($('codigoTemporario').value);if(r.reciboAusente)throw Error('Recibo indisponível neste navegador. Use o mesmo navegador em que pediu a recuperação.');if(r.validado!==true)throw Error('Código inválido, expirado ou já utilizado.');$('protocolo').value=r.protocolo;$('novaChave').value=r.novaChave;$('novaChaveBloco').hidden=false;avisar('erro','Guarde sua chave individual. Se existia uma chave anterior, ela foi invalidada.');}catch(e){avisar('erro',e.message);}finally{$('codigoTemporario').value='';}};
-function limpar(){exibirChaveConsulta(false);ciclo++;acesso=null;cadastro=null;pendentes=[];recibo.hidden=true;limparResultado();$('novaChaveBloco').hidden=true;for(const id of ['chaveEmitida','novaChave','chaveConsultaV2','codigoTemporario'])$(id).value='';$('resultado').classList.remove('show');}
+function limpar(){exibirChaveConsulta(false);ciclo++;acesso=null;cadastro=null;pendentes=[];arquivosSelecionados.length=0;mostrarSelecao();recibo.hidden=true;limparResultado();$('novaChaveBloco').hidden=true;for(const id of ['chaveEmitida','novaChave','chaveConsultaV2','codigoTemporario'])$(id).value='';$('resultado').classList.remove('show');}
 addEventListener('pagehide',limpar);addEventListener('pageshow',e=>{if(e.persisted)limpar();});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker-privado.js?v=chave-12-1',{scope:'./',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 for(const id of ['botaoEnviar','consultar'])$(id).disabled=false;
