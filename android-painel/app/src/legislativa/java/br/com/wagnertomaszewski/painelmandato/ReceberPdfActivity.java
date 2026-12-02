@@ -46,7 +46,6 @@ public final class ReceberPdfActivity extends Activity {
     private TextView orientacaoAssinatura;
     private Bitmap paginaOriginal;
     private AssinaturaPades.Posicao posicaoVisivel;
-    private boolean invisivelEscolhida;
 
     @Override public void onCreate(Bundle estado) {
         super.onCreate(estado);
@@ -160,14 +159,9 @@ public final class ReceberPdfActivity extends Activity {
                 return true;
             });
             botao(coluna, "Sugerir área livre nesta página", this::sugerirPosicao);
-            botao(coluna, "Usar assinatura invisível", () -> {
-                posicaoVisivel = null;
-                invisivelEscolhida = true;
-                desenharPosicao();
-            });
             desenharPosicao();
             botao(coluna, "Assinar digitalmente", () -> {
-                if (posicaoVisivel == null && !invisivelEscolhida) {
+                if (posicaoVisivel == null) {
                     sugerirPosicao();
                     if (posicaoVisivel != null) {
                         aviso("Confira o retângulo azul e toque novamente em Assinar digitalmente.");
@@ -179,9 +173,7 @@ public final class ReceberPdfActivity extends Activity {
                     return;
                 }
                 new AlertDialog.Builder(this).setTitle("Autorizar assinatura digital?")
-                    .setMessage(posicaoVisivel == null
-                        ? "A assinatura será invisível. Confirme para assinar este PDF no aparelho."
-                        : "Campo visível na página " + (posicaoVisivel.pagina + 1)
+                    .setMessage("Campo visível na página " + (posicaoVisivel.pagina + 1)
                           + ". O nome virá do certificado e a data será a do momento da assinatura.")
                     .setNegativeButton("Cancelar", null)
                     .setPositiveButton("Confirmar e escolher certificado", (d, w) -> {
@@ -230,11 +222,10 @@ public final class ReceberPdfActivity extends Activity {
         if (centroX < 0 || centroX > 1 || centroY < 0 || centroY > 1) return;
         var posicao = candidata(centroX, centroY);
         if (!areaLivre(posicao)) {
-            aviso("Essa área tem conteúdo. Toque em outro espaço livre ou use a assinatura invisível.");
+            aviso("Essa área tem conteúdo. Toque em outro espaço livre.");
             return;
         }
         posicaoVisivel = posicao;
-        invisivelEscolhida = false;
         desenharPosicao();
     }
 
@@ -266,20 +257,18 @@ public final class ReceberPdfActivity extends Activity {
                 var posicao = candidata(x, y);
                 if (areaLivre(posicao)) {
                     posicaoVisivel = posicao;
-                    invisivelEscolhida = false;
                     desenharPosicao();
                     return;
                 }
             }
         }
-        aviso("Não há espaço livre suficiente nessa região da página. Toque em outra área ou use a opção invisível.");
+        aviso("Não há espaço livre suficiente nessa região da página. Toque em outra área livre ou escolha outra página.");
     }
 
     private void desenharPosicao() {
         var posicao = posicaoVisivel;
         if (orientacaoAssinatura != null) orientacaoAssinatura.setText(posicao == null
-            ? (invisivelEscolhida ? "Assinatura invisível selecionada."
-                : "Escolha onde mostrar a assinatura ou selecione explicitamente o modo invisível.")
+            ? "Escolha uma área livre para mostrar a assinatura no PDF."
             : "Campo visível na página " + (posicao.pagina + 1) + ". Confira a posição antes de assinar.");
         if (posicao == null || posicao.pagina != pagina) {
             imagem.setImageBitmap(paginaOriginal);
@@ -486,8 +475,7 @@ public final class ReceberPdfActivity extends Activity {
                 if (copia != null) copia.delete();
                 runOnUiThread(() -> {
                     assinando = false;
-                    aviso(posicao == null ? "Falha ao assinar. Confira o certificado e a senha."
-                        : "Falha ao assinar. Confira o certificado, a senha e o espaço do campo visível.");
+                    aviso("Falha ao assinar. Confira o certificado, a senha e o espaço do campo visível.");
                 });
             } finally { java.util.Arrays.fill(senha, '\0'); }
         });

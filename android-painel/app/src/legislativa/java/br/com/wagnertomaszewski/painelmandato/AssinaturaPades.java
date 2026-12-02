@@ -56,13 +56,10 @@ final class AssinaturaPades {
         }
     }
 
-    static void assinar(File original, InputStream pfx, char[] senha, OutputStream destino) throws Exception {
-        assinar(original, pfx, senha, destino, null);
-    }
-
     static void assinar(File original, InputStream pfx, char[] senha, OutputStream destino, Posicao posicao) throws Exception {
         Provider cripto = new BouncyCastleProvider();
         try {
+            if (posicao == null) throw new IllegalArgumentException("Escolha a posição visível da assinatura.");
             KeyStore chaves = KeyStore.getInstance("PKCS12", cripto);
             chaves.load(pfx, senha);
             List<String> identidades = new ArrayList<>();
@@ -107,10 +104,10 @@ final class AssinaturaPades {
                 assinatura.setSubFilter(PDSignature.SUBFILTER_ETSI_CADES_DETACHED);
                 var instante = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("America/Sao_Paulo"));
                 assinatura.setSignDate(instante);
-                if (posicao != null) opcoes.setPage(posicao.pagina);
+                opcoes.setPage(posicao.pagina);
                 opcoes.setPreferredSignatureSize(32768);
                 pdf.addSignature(assinatura, opcoes);
-                if (posicao != null) aplicarAparencia(pdf, assinatura, titular, instante, posicao);
+                aplicarAparencia(pdf, assinatura, titular, instante, posicao);
                 var gravacao = pdf.saveIncrementalForExternalSigning(destino);
                 try (InputStream conteudo = gravacao.getContent()) {
                     gravacao.setSignature(cms.generate(new CMSProcessableByteArray(lerConteudo(conteudo)), false).getEncoded());

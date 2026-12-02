@@ -68,7 +68,7 @@ A implementação é incremental, usa PDFBox-Android (Apache 2.0) e Bouncy Castl
 
 ### Assinatura visível no APK de homologação
 
-Na prévia nativa do PDF conferido, abra a página da identificação do vereador. Toque em uma área branca perto da identificação ou em **Sugerir área livre nesta página**. O contorno da prévia indica a posição a confirmar. **Usar assinatura invisível** limpa a posição selecionada. Se a página tiver rotação ou espaço insuficiente, escolha outra página ou use o modo invisível.
+Na prévia nativa do PDF conferido, abra a página da identificação do vereador. Toque em uma área branca perto da identificação ou em **Sugerir área livre nesta página**. O contorno da prévia indica a posição a confirmar. A assinatura com certificado requer um campo visível. Se a página tiver rotação ou espaço insuficiente, escolha outra página.
 
 O PDF é gravado em revisão incremental. A aparência do campo é produzida antes de calcular a assinatura PAdES e contém o nome do titular e a hora local de Brasília informada pelo aparelho. A chave A1 e sua senha seguem o mesmo processamento local já utilizado pelo app. O Painel confere a integridade, o PDF original e a área visual do campo antes de vincular a cópia. O teste local das assinaturas visíveis requer Python com PyMuPDF (`python3-fitz` no contêiner de homologação).
 
