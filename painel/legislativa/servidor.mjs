@@ -1,3 +1,4 @@
+import { isIPv4 } from 'node:net';
 import { createServer } from 'node:http';
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
@@ -171,7 +172,11 @@ async function inferir({ modelo, tipo, instrucoes, anterior }) {
   return texto((await resposta.json()).message?.content, 9000);
 }
 
-export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHospedada, codigoHospedado }) {
+export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHospedada, codigoHospedado, ipLan }) {
+  if (ipLan && (!isIPv4(ipLan) || !/^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(ipLan) || origemHospedada || codigoHospedado || !modeloLocal)) {
+    throw Error('Informe o IPv4 privado do Wi-Fi e um modelo local, sem configuração hospedada.');
+  }
+  const hostLocal = ipLan || '127.0.0.1';
   let publico;
   if (origemHospedada || codigoHospedado) {
     publico = new URL(origemHospedada);
@@ -224,7 +229,7 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
   };
 
   const server = createServer(async (req, res) => {
-    const host = publico?.host ?? '127.0.0.1:' + server.address().port;
+    const host = publico?.host ?? hostLocal + ':' + server.address().port;
     const origem = publico?.origin ?? 'http://' + host;
     const enviar = (status, dados, tipo = 'application/json; charset=utf-8') => {
       res.writeHead(status, { 'Content-Type': tipo });
@@ -430,10 +435,10 @@ export async function iniciar({ diretorio, porta = 0, modeloLocal = '', origemHo
   server.requestTimeout = 40000;
   await new Promise((ok, falha) => {
     server.once('error', falha);
-    server.listen(porta, publico ? '0.0.0.0' : '127.0.0.1', ok);
+    server.listen(porta, publico ? '0.0.0.0' : hostLocal, ok);
   });
   server.once('close', () => db.close());
-  return { server, senha, url: publico?.origin ?? 'http://127.0.0.1:' + server.address().port };
+  return { server, senha, url: publico?.origin ?? 'http://' + hostLocal + ':' + server.address().port };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -444,6 +449,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     porta: Number(process.env.PORT || process.env.INTECAPP_DEMO_PORTA || 0),
     origemHospedada,
     codigoHospedado: process.env.INTECAPP_HML_CODIGO,
+    ipLan: process.env.INTECAPP_DEMO_IP_LAN,
     modeloLocal: process.env.INTECAPP_MODELO_LOCAL || ''
   });
   console.log(origemHospedada ? 'Homologação de dados fictícios pronta.' : 'Demonstração local: ' + url + '\nCódigo: ' + senha);
