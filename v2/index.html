@@ -952,6 +952,12 @@ function renderPedidosMandatoV2(){
  if(b)b.innerHTML=pedidosInformacaoV2.map(p=>make(p,true)).join('');
 }
 document.addEventListener('DOMContentLoaded',renderPedidosMandatoV2);
+// Garante que links antigos para v2/enquetes.html abram a tela funcional da V2.
+function abrirEnquetesPorLinkDiretoV2(){
+  if(window.location.hash==='#enquetes') go('enquetes');
+}
+window.addEventListener('hashchange',abrirEnquetesPorLinkDiretoV2);
+document.addEventListener('DOMContentLoaded',abrirEnquetesPorLinkDiretoV2);
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script>document.getElementById('formSolicitacao').addEventListener('submit',e=>e.preventDefault());for(const id of ['botaoEnviar','consultar'])document.getElementById(id).disabled=true;document.getElementById('mensagem').textContent='Carregando acesso seguro. Se não carregar, tente novamente mais tarde.';document.getElementById('mensagem').style.display='block';</script><script>if(["#acompanhar","#recuperacaoV2"].includes(location.hash))go("acompanhar");</script><script type="module" src="./seguranca/tela-privada.mjs?v=selecao-anexos-1"></script>
