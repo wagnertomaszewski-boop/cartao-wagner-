@@ -298,6 +298,12 @@ body{background:#e9eff6}
 <div class="logo"><img src="../imagens/v2-inicio-assinatura-v2.png" alt="Wagner Tomaszewski"><div class="brand-role">VEREADOR</div></div><img class="person" src="../imagens/v2-inicio-vereador-v2.webp" alt="Wagner Tomaszewski"><div class="hero-copy"><h1>Mandato<br>em Ação</h1><p>Juntos por um<br>Cristal <img class="melhor-arte" src="../imagens/v2-inicio-melhor-v2.png" alt="melhor."></p></div></header>
 <main class="content v2-main">
   <p class="intro">Bem-vindo ao canal digital do mandato.</p>
+  <section id="enquete-destaque" aria-labelledby="enquete-destaque-titulo" hidden style="margin:0 0 16px;padding:18px;border-radius:18px;background:#fff3df;border:1px solid #edc58b;color:#352613">
+    <p style="margin:0 0 6px;font-weight:800;color:#764100">Enquete aberta</p>
+    <h2 id="enquete-destaque-titulo" style="margin:0;font-size:1.25rem">Teste dos links das notícias</h2>
+    <p style="margin:8px 0 14px">As matérias da CIP e da Saúde abriram direto? Conte como foi no seu celular.</p>
+    <button type="button" class="poll-action" onclick="go('enquetes',5)">Participar da enquete</button>
+  </section>
   <div class="grid home-grid">
     <button type="button" class="tile tile--blue tile--feature" onclick="go('solicitar')">
       <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9"/><path d="M8 3h8a2 2 0 0 1 2 2v5"/><path d="M7 8h7M7 12h5"/><path d="m14 17 5.8-5.8a1.6 1.6 0 0 1 2.2 2.2L16.2 19l-3.2 1z"/></svg></div>
@@ -540,7 +546,7 @@ body{background:#e9eff6}
 </div>
 <script>
 const SUPABASE_URL='https://pmmsdjozyyxkbuqlkfpb.supabase.co',SUPABASE_KEY='sb_publishable_DA687gC36Y6UO3up6G8ZDA_OeLoqZk_';
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));let n=document.getElementById('nav-'+(id==='detalhesProjeto'?'projetos':id==='agendaPublica'?'home':id==='acompanhar'?'solicitar':id));if(n)n.classList.add('active');window.scrollTo(0,0);if(id==='projetos')carregarProjetosPublicos();if(id==='enquetes')carregarEnquetesPublicas();if(id==='agendaPublica')carregarAgendaPublicaV2()}
+function go(id,enqueteId){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));let n=document.getElementById('nav-'+(id==='detalhesProjeto'?'projetos':id==='agendaPublica'?'home':id==='acompanhar'?'solicitar':id));if(n)n.classList.add('active');window.scrollTo(0,0);if(id==='projetos')carregarProjetosPublicos();if(id==='enquetes')carregarEnquetesPublicas(enqueteId);if(id==='agendaPublica')carregarAgendaPublicaV2()}
 
 function escAgendaV2(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function carregarAgendaPublicaV2(){
@@ -852,12 +858,25 @@ async function pollApi(path,options={}){
 function pollAlerta(m,tipo='normal'){
  const e=$poll('pollFeedback');if(e){e.className='poll-info'+(tipo==='erro'?' poll-error':'');e.textContent=m;e.style.display='block'}
 }
-async function carregarEnquetesPublicas(){
+async function atualizarDestaqueEnquete(){
+ const destaque=$poll('enquete-destaque');
+ try{
+  const enquetes=await pollApi('/rest/v1/enquetes_mandato?select=id,fim_em&publicada=eq.true&id=eq.5');
+  const enquete=enquetes[0];
+  destaque.hidden=!enquete||(enquete.fim_em&&Date.parse(enquete.fim_em)<=Date.now());
+ }catch{
+  destaque.hidden=true;
+ }
+}
+document.addEventListener('DOMContentLoaded',atualizarDestaqueEnquete);
+window.addEventListener('pageshow',evento=>{if(evento.persisted)atualizarDestaqueEnquete()});
+async function carregarEnquetesPublicas(enqueteId){
  const alvo=$poll('pollList');if(!alvo)return;
  alvo.innerHTML='<div class="poll-info">Consultando enquetes...</div>';
  try{
   const dados=await pollApi('/rest/v1/enquetes_mandato?select=id,titulo,descricao,fim_em,resultados_apos_voto&publicada=eq.true&order=inicio_em.desc');
   enquetesPublicas=Array.isArray(dados)?dados:[];
+  if(enquetesPublicas.some(e=>e.id===enqueteId))return abrirEnquete(enqueteId);
   if(!enquetesPublicas.length){
    alvo.innerHTML='<div class="poll-card"><span class="poll-tag">EM PREPARAÇÃO</span><h3>Enquetes em breve</h3><p class="poll-intro">As enquetes serão exibidas aqui quando forem publicadas pelo mandato.</p><div class="poll-info">A votação ainda não foi aberta. Estamos finalizando a verificação por e-mail antes de abrir a participação.</div></div>';
    return;
