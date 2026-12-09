@@ -9,6 +9,21 @@ label{display:block;font-weight:bold;margin:13px 0 4px}input:not([type=checkbox]
 button.primary{background:#0969b1;color:white}button:disabled{opacity:.6;cursor:not-allowed}.muted{font-size:13px;color:var(--muted)}.note{background:#eaf5ff;border:1px solid #c3dff3;border-radius:13px;padding:13px}
 .warning{border-color:#edcdb1;background:#fff6eb;color:#7d4c23}.error{background:#fff0f0;border-color:#ebc0c0;color:#9b2f2f}
 #message{display:none;white-space:pre-line}#editor{display:none}#loginBox{display:none}
+.poll-results{margin-top:15px;padding:17px;border-radius:17px;background:#f8fbff;border:1px solid #cbdfee}
+.poll-results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.poll-results-head h3{margin:0;color:#123d64;font-size:18px}
+.poll-results-total{font-size:27px;font-weight:900;color:#0b659e;line-height:1.1;margin:11px 0 2px}
+.poll-results-total small{font-size:13px;font-weight:500;color:#61788c}
+.poll-result-item{padding:12px 0;border-bottom:1px solid #e2eaf3}
+.poll-result-item:last-child{border:0}
+.poll-result-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.poll-result-line strong{font-size:14px}
+.poll-result-line span{font-size:13px;color:#355e7d;white-space:nowrap}
+.poll-result-track{height:12px;border-radius:100px;background:#deebf4;overflow:hidden}
+.poll-result-fill{height:100%;background:linear-gradient(90deg,#1577bd,#14996e);border-radius:100px}
+.poll-result-detail{font-size:12px;color:#637b8f;margin-top:5px}
+.poll-results-status{font-size:12px;color:#59768d;margin:5px 0 0}
+
 </style></head><body>
 <header><div style="max-width:760px;margin:auto"><a href="./index.html#mais">‹ Voltar ao painel</a><h1>Gerenciar enquetes</h1><p style="margin:0">Mandato em Ação · Participação popular</p></div></header>
 <main><section class="card" id="authLoading" role="status"><h2>Verificando acesso...</h2><p class="muted">Conferindo sua sessão do Painel do Mandato.</p></section><section class="card" id="loginBox" style="display:none"><h2>Entrar no painel</h2><p class="muted">Use a conta administrativa já autorizada no Mandato em Ação.</p>
@@ -18,7 +33,7 @@ button.primary{background:#0969b1;color:white}button:disabled{opacity:.6;cursor:
 <section id="editor"><div class="card">
 <h2>Enquetes cadastradas</h2><label for="pollSelect">Selecione uma enquete</label><select id="pollSelect"></select>
 <button id="createNew" type="button">+ Criar nova enquete</button><button type="button" id="refresh">Atualizar lista</button>
-<p class="muted">Enquetes em rascunho são invisíveis aos moradores. A primeira proposta foi deixada como rascunho.</p><div id="pollStats" class="note">Selecione uma enquete para ver os totais de votos.</div>
+<p class="muted">Enquetes em rascunho são invisíveis aos moradores.</p><section id="pollStats" class="poll-results" role="region" aria-label="Resultados da enquete" aria-live="polite"><p>Selecione uma enquete para visualizar os votos.</p></section><button type="button" id="refreshResults">↻ Atualizar resultados</button><p class="muted">Resultados administrativos: totais e percentuais, sem identificação dos participantes. Atualize para conferir os votos mais recentes.</p>
 <div class="note" style="margin-top:12px">
 <strong>🔒 Teste reservado por e-mail</strong>
 <p class="muted">Teste o recebimento do código e o bloqueio de um segundo voto. O convite não publica a enquete e expira automaticamente. Não compartilhe o link.</p>
@@ -104,12 +119,42 @@ async function showPoll(p){
  await atualizarContagem(p.id);
 }
 async function atualizarContagem(id){
+ const painel=$('pollStats');
+ if(!token||!id)return;
+ painel.replaceChildren();
+ const carregando=document.createElement('p');
+ carregando.textContent='Consultando resultados...';painel.appendChild(carregando);
  try{
   const r=await api('/rest/v1/rpc/resumo_admin_enquete',{method:'POST',body:JSON.stringify({p_enquete_id:id})});
+  if(!selected||String(selected.id)!==String(id))return;
   const total=Number(r?.total||0);
-  $('pollStats').textContent='Total de votos: '+total+' · '+(r?.opcoes||[]).map(o=>o.texto+': '+Number(o.votos||0)).join(' · ');
- }catch(e){$('pollStats').textContent='Não foi possível consultar a contagem: '+e.message}
+  painel.replaceChildren();
+  const cab=document.createElement('div');cab.className='poll-results-head';
+  const titulo=document.createElement('h3');titulo.textContent='📊 Resultados da enquete';
+  const estado=document.createElement('span');estado.className='muted';
+  const encerrada=!!selected.fim_em&&new Date(selected.fim_em)<=new Date();
+  estado.textContent=selected.publicada?(encerrada?'Encerrada':'Em andamento'):'Rascunho / testes';
+  cab.append(titulo,estado);painel.appendChild(cab);
+  const totalEl=document.createElement('div');totalEl.className='poll-results-total';
+  totalEl.textContent=total+' ';const subtitulo=document.createElement('small');subtitulo.textContent=total===1?'voto registrado':'votos registrados';
+  totalEl.appendChild(subtitulo);painel.appendChild(totalEl);
+  for(const op of r?.opcoes||[]){
+   const votos=Number(op.votos||0),porcentagem=total?Math.min(100,Math.max(0,votos*100/total)):0;
+   const item=document.createElement('div');item.className='poll-result-item';
+   const linha=document.createElement('div');linha.className='poll-result-line';
+   const nome=document.createElement('strong');nome.textContent=op.texto||'Alternativa';
+   const pct=document.createElement('span');pct.textContent=porcentagem.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+   linha.append(nome,pct);
+   const track=document.createElement('div');track.className='poll-result-track';
+   const fill=document.createElement('div');fill.className='poll-result-fill';fill.style.width=porcentagem+'%';track.appendChild(fill);
+   const detalhe=document.createElement('div');detalhe.className='poll-result-detail';detalhe.textContent=votos+(votos===1?' voto':' votos');
+   item.append(linha,track,detalhe);painel.appendChild(item);
+  }
+  const nota=document.createElement('p');nota.className='poll-results-status';
+  nota.textContent='Contagem atualizada. Apenas resultados agregados, sem identificação de votantes.';painel.appendChild(nota);
+ }catch(e){painel.replaceChildren();const aviso=document.createElement('p');aviso.className='note error';aviso.textContent='Não foi possível consultar os resultados: '+e.message;painel.appendChild(aviso)}
 }
+$('refreshResults').onclick=()=>{if(selected)atualizarContagem(selected.id)};
 function blank(){
  selected=null;options=[];$('pollStats').textContent='Salve a nova enquete para consultar a contagem.';$('editorTitle').textContent='Nova enquete';
  $('titulo').value='';$('descricao').value='';$('inicio').value=isoInput(new Date().toISOString());
