@@ -699,13 +699,20 @@
       </details>
     </section>
 
+    <section id="viewEnquetes" class="painel-view">
+      <h2 class="titulo">Enquetes da comunidade</h2>
+      <div class="view-card" style="padding:12px">
+        <p style="margin:0 0 9px;color:#506c85">Gerencie consultas e acompanhe resultados sem sair da sessão administrativa.</p>
+        <iframe id="frameEnquetes" title="Gerenciamento e resultados das enquetes" style="width:100%;min-height:1150px;border:0;border-radius:14px;background:#f1f5fa" referrerpolicy="same-origin"></iframe>
+      </div>
+    </section>
     <section id="viewMais" class="painel-view">
       <h2 class="titulo">Mais</h2>
       <div class="atalhos-grid">
         <div class="atalho" onclick="irPainel('projetos',null,true)"><b>🏛️</b><strong>Projetos e ações</strong><span>Gerenciar conteúdos do mandato</span></div>
         <a class="atalho" href="./agenda.html"><b>📅</b><strong>Minha agenda</strong><span>Compromissos particulares e públicos ↗</span></a>
         <div class="atalho em-preparacao" aria-label="Notícias em preparação"><b>📰</b><strong>Notícias</strong><span>Publicações do mandato · Em preparação</span></div>
-        <a class="atalho" href="./enquetes.html"><b>📊</b><strong>Enquetes</strong><span>Criar e acompanhar consultas ↗</span></a>
+        <div class="atalho" role="button" tabindex="0" onclick="irPainel('enquetes',null,true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irPainel('enquetes',null,true)}"><b>📊</b><strong>Enquetes</strong><span>Criar e acompanhar consultas</span></div>
         <div class="atalho em-preparacao" aria-label="Documentos em preparação"><b>📁</b><strong>Documentos</strong><span>Arquivos e materiais do mandato · Em preparação</span></div>
         <div class="atalho em-preparacao" aria-label="Configurações em preparação"><b>⚙️</b><strong>Configurações</strong><span>Preferências do painel · Em preparação</span></div>
       </div>
@@ -746,7 +753,7 @@ function recarregarSemCache(){
 
 
 function irPainel(destino, botao, alterarHash=true){
-  const destinoSeguro=["inicio","solicitacoes","lembretes","resultados","projetos","mais"].includes(destino)?destino:"inicio";
+  const destinoSeguro=["inicio","solicitacoes","lembretes","resultados","projetos","enquetes","mais"].includes(destino)?destino:"inicio";
 
   document.querySelectorAll(".painel-view").forEach(v=>v.classList.remove("ativa"));
   document.querySelectorAll(".painel-bottom button").forEach(b=>b.classList.remove("ativo"));
@@ -757,12 +764,17 @@ function irPainel(destino, botao, alterarHash=true){
     lembretes:"viewLembretes",
     resultados:"viewResultados",
     projetos:"viewProjetos",
+    enquetes:"viewEnquetes",
     mais:"viewMais"
   };
   document.getElementById(mapaViews[destinoSeguro])?.classList.add("ativa");
+  if(destinoSeguro==='enquetes'){
+    const frame=document.getElementById('frameEnquetes');
+    if(frame&&!frame.getAttribute('src'))frame.setAttribute('src','./enquetes.html?integrado=1');
+  }
 
   const botoes=[...document.querySelectorAll(".painel-bottom button")];
-  const indice={inicio:0,solicitacoes:1,lembretes:2,resultados:3,projetos:4,mais:4}[destinoSeguro];
+  const indice={inicio:0,solicitacoes:1,lembretes:2,resultados:3,projetos:4,enquetes:4,mais:4}[destinoSeguro];
   if(botoes[indice]) botoes[indice].classList.add("ativo");
 
   const titulo=document.getElementById("secSolicitacoes");
