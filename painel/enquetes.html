@@ -83,20 +83,34 @@ $('login').onsubmit=async ev=>{
 /* Reutiliza somente uma sessão de administrador válida já criada na V17. */
 async function entrarComSessaoDaV17(){
  let autenticado=false;
+ const integrado=new URLSearchParams(location.search).get('integrado')==='1' && window.parent!==window;
  try{
-  const sessao=JSON.parse(localStorage.getItem('wagner_admin_session_v2')||'null');
-  if(!sessao?.access_token || (sessao.expires_at && sessao.expires_at<=Date.now()+10000))return;
-  const resp=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+sessao.access_token}});
-  if(!resp.ok)return;
+  let sessao=null;
+  if(integrado){
+   // Mesma origem: a sessão do app Android fica apenas em memória na tela pai.
+   if(window.parent.location.origin!==location.origin||typeof window.parent.obterSessaoValida!=='function')throw Error('Sessão do painel indisponível.');
+   sessao=await window.parent.obterSessaoValida();
+  }else{
+   sessao=JSON.parse(localStorage.getItem('wagner_admin_session_v2')||'null');
+  }
+  if(!sessao?.access_token || (sessao.expires_at&&sessao.expires_at<=Date.now()+10000))throw Error('Sessão do painel expirada.');
+  const resp=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+sessao.access_token},cache:'no-store'});
+  if(!resp.ok)throw Error('Não foi possível validar a sessão.');
   const usuario=await resp.json();
-  if(usuario?.id!=='ca5c30ec-828e-4c95-a0b9-a415bb9b3643')return;
+  if(usuario?.id!=='ca5c30ec-828e-4c95-a0b9-a415bb9b3643')throw Error('Acesso não autorizado.');
   token=sessao.access_token;
   await loadPolls();
   autenticado=true;
- }catch(e){token=null;
+ }catch(e){
+  token=null;
+  if(integrado){
+   const aviso=document.createElement('p');aviso.className='note warning';
+   aviso.textContent='Não foi possível continuar com a sessão atual. Volte à tela inicial do Painel e confirme seu acesso, se necessário.';
+   $('authLoading').replaceChildren(aviso);
+  }
  }finally{
-  $('authLoading').hidden=true;
-  $('loginBox').style.display=autenticado?'none':'block';
+  if(!integrado||autenticado)$('authLoading').hidden=true;
+  $('loginBox').style.display=autenticado||integrado?'none':'block';
   $('editor').style.display=autenticado?'block':'none';
  }
 }
