@@ -298,11 +298,10 @@ body{background:#e9eff6}
 <div class="logo"><img src="../imagens/v2-inicio-assinatura-v2.png" alt="Wagner Tomaszewski"><div class="brand-role">VEREADOR</div></div><img class="person" src="../imagens/v2-inicio-vereador-v2.webp" alt="Wagner Tomaszewski"><div class="hero-copy"><h1>Mandato<br>em Ação</h1><p>Juntos por um<br>Cristal <img class="melhor-arte" src="../imagens/v2-inicio-melhor-v2.png" alt="melhor."></p></div></header>
 <main class="content v2-main">
   <p class="intro">Bem-vindo ao canal digital do mandato.</p>
-  <section id="enquete-destaque" aria-labelledby="enquete-destaque-titulo" style="margin:0 0 18px;padding:20px;border-radius:20px;background:linear-gradient(135deg,#064d91,#087846);border:3px solid #f4cb35;color:#fff;box-shadow:0 10px 26px rgba(7,72,115,.21)">
-    <p id="enquete-destaque-status" style="margin:0 0 7px;font-size:13px;font-weight:900;letter-spacing:.05em;color:#ffe56d">🗳️ PARTICIPAÇÃO DA COMUNIDADE</p>
-    <h2 id="enquete-destaque-titulo" style="margin:0 0 8px;font-size:clamp(23px,5vw,30px);line-height:1.18;color:#fff">Enquetes em destaque</h2>
-    <p id="enquete-destaque-descricao" style="margin:0 0 15px;font-size:15px;line-height:1.45;color:#fff">Acesse as enquetes e confira as consultas disponíveis para participar.</p>
-    <button id="enquete-destaque-botao" type="button" class="poll-action" style="background:#fff;color:#075c4e;font-size:17px;font-weight:900;min-height:50px;border:2px solid #ffde54" onclick="go('enquetes')">ABRIR ENQUETES →</button>
+  <section id="enquete-destaque" aria-labelledby="enquete-destaque-titulo" hidden style="margin:0 0 14px;padding:13px 15px;border-radius:17px;background:linear-gradient(120deg,#07518e,#087846);border:2px solid #f4cb35;color:#fff;box-shadow:0 7px 17px rgba(7,72,115,.14)">
+    <p style="margin:0 0 5px;font-size:12px;font-weight:900;letter-spacing:.035em;color:#ffe56d">🟢 ENQUETE DISPONÍVEL</p>
+    <h2 id="enquete-destaque-titulo" style="margin:0 0 11px;font-size:clamp(18px,4.3vw,23px);line-height:1.2;color:#fff">Participe da enquete</h2>
+    <button id="enquete-destaque-botao" type="button" class="poll-action" style="background:#fff;color:#075c4e;font-size:15px;font-weight:900;min-height:42px;padding:10px 13px;border:1px solid #ffde54" onclick="go('enquetes')">PARTICIPAR AGORA →</button>
   </section>
   <div class="grid home-grid">
     <button type="button" class="tile tile--blue tile--feature" onclick="go('solicitar')">
@@ -859,33 +858,21 @@ function pollAlerta(m,tipo='normal'){
  const e=$poll('pollFeedback');if(e){e.className='poll-info'+(tipo==='erro'?' poll-error':'');e.textContent=m;e.style.display='block'}
 }
 async function atualizarDestaqueEnquete(){
+ const destaque=$poll('enquete-destaque');
  const titulo=$poll('enquete-destaque-titulo');
- const descricao=$poll('enquete-destaque-descricao');
- const status=$poll('enquete-destaque-status');
  const botao=$poll('enquete-destaque-botao');
- if(!titulo||!descricao||!status||!botao)return;
- botao.onclick=()=>go('enquetes');
+ if(!destaque||!titulo||!botao)return;
+ destaque.hidden=true;
  try{
-  const dados=await pollApi('/rest/v1/enquetes_mandato?select=id,titulo,descricao,fim_em&publicada=eq.true&order=inicio_em.desc');
+  const dados=await pollApi('/rest/v1/enquetes_mandato?select=id,titulo,fim_em&publicada=eq.true&order=inicio_em.desc');
   const abertas=(Array.isArray(dados)?dados:[]).filter(e=>!e.fim_em||Date.parse(e.fim_em)>Date.now());
-  if(abertas.length){
-   const enquete=abertas[0];
-   status.textContent='🟢 ENQUETE DISPONÍVEL';
-   titulo.textContent=enquete.titulo||'Participe da enquete';
-   descricao.textContent=enquete.descricao||'Sua opinião é importante. Abra a enquete e participe.';
-   botao.textContent='PARTICIPAR DA ENQUETE →';
-   botao.onclick=()=>go('enquetes',enquete.id);
-  }else{
-   status.textContent='🗳️ ESPAÇO DE PARTICIPAÇÃO';
-   titulo.textContent='Enquetes da comunidade';
-   descricao.textContent='Nenhuma enquete aberta no momento. Consulte as informações e acompanhe as próximas publicações.';
-   botao.textContent='CONSULTAR ENQUETES →';
-  }
+  if(!abertas.length)return;
+  const enquete=abertas[0];
+  titulo.textContent=enquete.titulo||'Sua opinião é importante!';
+  botao.onclick=()=>go('enquetes',enquete.id);
+  destaque.hidden=false;
  }catch(e){
-  status.textContent='🗳️ ESPAÇO DE PARTICIPAÇÃO';
-  titulo.textContent='Enquetes da comunidade';
-  descricao.textContent='Não foi possível verificar as enquetes agora. Toque abaixo para tentar novamente.';
-  botao.textContent='ABRIR ENQUETES →';
+  destaque.hidden=true;
  }
 }
 document.addEventListener('DOMContentLoaded',atualizarDestaqueEnquete);
