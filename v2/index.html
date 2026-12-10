@@ -132,6 +132,14 @@ body.com-foto-ampliada{overflow:hidden}
 .poll-choice input{accent-color:#1068ae;width:20px;height:20px;flex:none}
 .poll-action:focus-visible,.poll-back:focus-visible,.poll-choice:focus-within,.bottom button:focus-visible{outline:3px solid #52a7f6;outline-offset:2px}
 .poll-choice{min-height:49px}
+#enquetes .poll-choices{gap:6px;margin:12px 0}
+#enquetes .poll-choice{margin:0;padding:10px 12px}
+#enquetes .poll-compact{padding:13px 15px}
+#enquetes .poll-compact p{margin:7px 0}
+.poll-deadline{display:inline-block;color:#07528b;background:#edf6ff;border-radius:8px;padding:5px 9px;font-weight:700;font-size:13px;margin:8px 0}
+.poll-steps{display:flex;gap:6px;margin:12px 0;font-size:12px;color:#526c82}
+.poll-steps span{flex:1;padding:7px 3px;border-bottom:3px solid #dbe7f1;text-align:center}
+.poll-steps [aria-current="step"]{border-color:#0968b5;color:#07528b;font-weight:bold}
 @media(prefers-reduced-motion:reduce){.poll-fill{transition:none}}
 .poll-action{border:0;border-radius:14px;background:#0968b5;color:#fff;padding:13px 15px;cursor:pointer;font:700 15px Arial,sans-serif;width:100%}
 .poll-action:disabled{opacity:.58;cursor:not-allowed}
@@ -351,9 +359,10 @@ body{background:#e9eff6}
 <header class="top"><div class="brand"><button type="button" class="back" onclick="go('home')">‹ Voltar</button><strong>WT · MANDATO EM AÇÃO</strong></div>
 <h1>Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
 <main class="wrap">
- <div class="poll-card"><span class="poll-tag">PARTICIPAÇÃO POPULAR</span><h2>O que a comunidade pensa?</h2><p class="poll-intro">As enquetes são consultas de opinião, não votações oficiais. Cada conta com e-mail confirmado pode participar uma vez por enquete. As respostas individuais não são divulgadas.</p><p class="poll-small">Para proteger a votação, o resultado parcial só aparece depois de participar, quando habilitado pelo responsável.</p></div>
  <div id="pollList" aria-live="polite"><div class="poll-info">Carregando enquetes disponíveis...</div></div>
- <div class="poll-card"><strong>Privacidade e transparência</strong><p class="poll-small">O e-mail será usado apenas para confirmar a participação. O endereço não aparece nos resultados públicos. O controle é por conta verificada: pessoas com e-mails diferentes podem ter mais de uma conta.</p></div>
+ <div class="poll-card poll-compact"><span class="poll-tag">PARTICIPAÇÃO POPULAR</span><h2>O que a comunidade pensa?</h2><p class="poll-intro">As enquetes são consultas de opinião, não votações oficiais. Cada conta com e-mail confirmado pode participar uma vez por enquete. As respostas individuais não são divulgadas.</p><p class="poll-small">Para proteger a votação, o resultado parcial só aparece depois de participar, quando habilitado pelo responsável.</p></div>
+ 
+ <div class="poll-card poll-compact"><strong>Privacidade e transparência</strong><p class="poll-small">O e-mail será usado apenas para confirmar a participação. O endereço não aparece nos resultados públicos. O controle é por conta verificada: pessoas com e-mails diferentes podem ter mais de uma conta.</p></div>
 </main></section>
 
 <section id="solicitar" class="page">
@@ -854,6 +863,10 @@ async function pollApi(path,options={}){
  if(!r.ok)throw new Error(d?.msg||d?.message||d?.error_description||'Não foi possível concluir esta operação. Tente novamente.');
  return d;
 }
+function pollEtapa(n){
+ const el=$poll('pollEtapas');if(!el)return;
+ el.querySelectorAll('span').forEach((s,i)=>{if(i===n-1)s.setAttribute('aria-current','step');else s.removeAttribute('aria-current')});
+}
 function pollAlerta(m,tipo='normal'){
  const e=$poll('pollFeedback');if(e){e.className='poll-info'+(tipo==='erro'?' poll-error':'');e.textContent=m;e.style.display='block'}
 }
@@ -889,10 +902,10 @@ async function carregarEnquetesPublicas(enqueteId){
    return;
   }
   alvo.innerHTML='';
-  for(const e of enquetesPublicas){
+  for(const e of [...enquetesPublicas].sort((a,b)=>Number(!!a.fim_em&&Date.parse(a.fim_em)<=Date.now())-Number(!!b.fim_em&&Date.parse(b.fim_em)<=Date.now()))){
    const d=document.createElement('article');d.className='poll-card';
    const fechada=e.fim_em&&new Date(e.fim_em)<=new Date();
-   d.innerHTML='<span class="poll-tag">'+(fechada?'ENCERRADA':'ABERTA')+'</span><h3>'+pollTxt(e.titulo)+'</h3><p class="poll-intro">'+pollTxt(e.descricao||'')+'</p><p class="poll-small">'+(e.fim_em?'Encerra em '+pollTxt(new Date(e.fim_em).toLocaleDateString('pt-BR')):'')+'</p><button type="button" class="poll-action">'+(fechada?'Ver resultados':'Participar da enquete')+'</button>';
+   d.innerHTML='<span class="poll-tag">'+(fechada?'ENCERRADA':'ABERTA')+'</span><h3>'+pollTxt(e.titulo)+'</h3><p class="poll-intro">'+pollTxt(e.descricao||'')+'</p><p class="poll-deadline">'+(e.fim_em?(fechada?'Encerrada em ':'Encerra em ')+pollTxt(new Date(e.fim_em).toLocaleDateString('pt-BR')):'Sem data de encerramento informada')+'</p><button type="button" class="poll-action">'+(fechada?'Ver resultados':'Participar da enquete')+'</button>';
    d.querySelector('button').onclick=()=>abrirEnquete(e.id);
    alvo.appendChild(d);
   }
@@ -907,7 +920,7 @@ async function abrirEnquete(id){
   const fechada=e.fim_em && new Date(e.fim_em)<=new Date();
   let html='<div class="poll-card"><button type="button" id="pollVoltar" class="poll-back">‹ Voltar</button><h2>'+pollTxt(e.titulo)+'</h2><p class="poll-intro">'+pollTxt(e.descricao||'')+'</p>';
   if(!fechada){
-   html+='<div class="poll-choices">';for(const o of ops){html+='<label class="poll-choice"><input type="radio" name="poll_opcao" value="'+Number(o.id)+'"><span>'+pollTxt(o.texto)+'</span></label>';}html+='</div>';
+   html+='<div id="pollEtapas" class="poll-steps" aria-label="Etapas da participação"><span aria-current="step">1. Escolha</span><span>2. E-mail</span><span>3. Registro</span></div><div class="poll-choices">';for(const o of ops){html+='<label class="poll-choice"><input type="radio" name="poll_opcao" value="'+Number(o.id)+'"><span>'+pollTxt(o.texto)+'</span></label>';}html+='</div>';
    html+='<button type="button" id="pollVotar" class="poll-action" disabled>Confirmar minha escolha</button>';
   }else html+='<button id="pollResultados" type="button" class="poll-action">Consultar resultados</button>';
   html+='<div id="pollFeedback" class="poll-info" style="display:none" role="status"></div><div id="pollAuth"></div><div id="pollResultado"></div></div>';
@@ -923,6 +936,7 @@ async function abrirEnquete(id){
 async function iniciarVotacao(id){
  if(!enqueteAtual||!opcaoEscolhida)return;
  if(sessaoEnquete?.access_token){try{await registrarEnquete(id,opcaoEscolhida);return}catch(err){if(/já votou|ja votou/i.test(err.message)){await mostrarVotoExistente();return;}if(!/jwt|token|sessão|sessao|401/i.test(err.message)){pollAlerta(err.message,'erro');return;}sessaoEnquete=null}}
+ pollEtapa(2);
  $poll('pollAuth').innerHTML='<div class="poll-form"><label for="pollEmail">Seu endereço de e-mail</label><input id="pollEmail" type="email" autocomplete="email" inputmode="email" placeholder="seuemail@exemplo.com" maxlength="254"><button type="button" id="pollEnviarCodigo" class="poll-action">Receber código por e-mail</button><p class="poll-small">Não é necessário criar senha. Confira o código recebido no endereço informado. Não compartilhe esse código.</p></div>';
  $poll('pollEnviarCodigo').onclick=solicitarOtpEnquete;
 }
@@ -952,12 +966,13 @@ async function verificarOtpEnquete(){
   if(!r?.access_token)throw new Error('O código foi verificado, mas não recebemos uma sessão válida.');
   sessaoEnquete={access_token:r.access_token};
   await registrarEnquete(enqueteAtual.id,opcaoEscolhida);
- }catch(err){if(/já votou|ja votou/i.test(err.message)){await mostrarVotoExistente();return;}pollAlerta(err.message,'erro');b.disabled=false}
+ }catch(err){if(/já votou|ja votou/i.test(err.message)){await mostrarVotoExistente();return;}pollAlerta(/expired|expirado|invalid.*token|token.*invalid|otp.*invalid/i.test(err.message)?'Código incorreto ou expirado. Confira o e-mail ou volte para solicitar outro código.':err.message,'erro');b.disabled=false}
 }
 async function mostrarVotoExistente(){
  const auth=$poll('pollAuth'),botao=$poll('pollVotar');
  if(auth)auth.innerHTML='';
  if(botao){botao.disabled=true;botao.textContent='Você já participou';}
+ pollEtapa(3);
  pollAlerta('Você já participou desta enquete! Obrigado pela sua contribuição. Seu voto anterior permanece registrado.');
  if(enqueteAtual?.resultados_apos_voto)await mostrarResultadosEnquete(enqueteAtual.id);
  else if($poll('pollResultado'))$poll('pollResultado').innerHTML='<p class="poll-small">Os resultados serão exibidos após o encerramento da enquete.</p>';
@@ -972,6 +987,7 @@ async function registrarEnquete(id,opcao){
   if(!r?.registrado)throw new Error('Não foi possível confirmar seu voto.');
   $poll('pollAuth').innerHTML='';
   if(botao)botao.textContent='Voto registrado';
+  pollEtapa(3);
   pollAlerta('Obrigado! Seu voto foi registrado.');
   if(enqueteAtual.resultados_apos_voto)await mostrarResultadosEnquete(id);
   else $poll('pollResultado').innerHTML='<p class="poll-small">Os resultados serão exibidos após o encerramento da enquete.</p>';
