@@ -409,6 +409,60 @@ body:has(#enquetes.active.poll-detail) .bottom button b svg{width:25px;height:25
 
 #enquetes.poll-detail .poll-brand .poll-subtitle{padding-top:0;padding-bottom:5px}
 #enquetes.poll-detail .poll-brand .poll-subtitle:before{top:auto;bottom:0;left:8%;width:84%;height:4px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%2365b925%22%2F%3E%3Cstop%20offset%3D%22.25%22%20stop-color%3D%22%23d7df25%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23ffdf16%22%2F%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23d7df25%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2365b925%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2011%20Q150%20-9%20300%2011%20Q150%205%200%2011%22%20fill%3D%22url(%23g)%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat}
+
+#enquetes:not(.poll-detail) .top{background:linear-gradient(120deg,#063365,#0968b5);color:white}
+#enquetes:not(.poll-detail) .poll-brand{display:flex;align-items:center;gap:12px;padding:8px 0 12px;border-bottom:3px solid #70c52c;margin-bottom:12px}
+#enquetes:not(.poll-detail) .top > .brand,#enquetes:not(.poll-detail) .top > p{display:none}
+#enquetes:not(.poll-detail) .top h1{font-size:23px;margin:0}
+#enquetes:not(.poll-detail) .top{position:relative;overflow:hidden;padding:10px 15px 12px;background:linear-gradient(135deg,#06244e,#075da5);border-radius:0 0 18px 18px}
+#enquetes:not(.poll-detail) .top:after{content:"";position:absolute;right:-45px;top:-70px;width:160px;height:155px;border-radius:50%;border-bottom:9px solid #77c92b;box-shadow:0 5px 0 #f4cf32;transform:rotate(-25deg);pointer-events:none}
+#enquetes:not(.poll-detail) .poll-brand{position:relative;z-index:1;gap:9px;padding:0 0 8px;margin-bottom:7px;border-bottom:2px solid #72c62b}
+#enquetes:not(.poll-detail) .poll-brand img{width:45px;height:45px;border-radius:10px}
+#enquetes:not(.poll-detail) .poll-brand strong{font-size:clamp(17px,4.8vw,24px)}
+#enquetes:not(.poll-detail) .poll-brand small{font-size:11px}
+#enquetes:not(.poll-detail) .top h1{font-size:18px;text-align:center}
+#enquetes:not(.poll-detail) .top h1:before{content:"▂▅▇";display:inline-block;margin-right:8px;color:#fff}
+#enquetes:not(.poll-detail) .wrap{padding:8px}
+#enquetes:not(.poll-detail) .top h1{display:flex;align-items:center;justify-content:center;gap:7px;min-height:30px;padding:0 66px}
+#enquetes:not(.poll-detail) .top h1:before{content:"";width:23px;height:23px;margin:0;background:white;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='13' width='4' height='8' rx='1'/%3E%3Crect x='10' y='8' width='4' height='13' rx='1'/%3E%3Crect x='17' y='3' width='4' height='18' rx='1'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='13' width='4' height='8' rx='1'/%3E%3Crect x='10' y='8' width='4' height='13' rx='1'/%3E%3Crect x='17' y='3' width='4' height='18' rx='1'/%3E%3C/svg%3E") center/contain no-repeat;flex:none}
+#enquetes:not(.poll-detail) .poll-header-back{display:block;position:absolute;left:15px;bottom:12px;z-index:2;border:1px solid #ffffff80;border-radius:8px;padding:6px 8px;background:#ffffff12;color:white;font-size:12px;font-weight:700;cursor:pointer}
+#enquetes:not(.poll-detail) .top{padding:12px 12px 9px;background:linear-gradient(120deg,#06315f,#075ba1);border-radius:0 0 16px 16px}
+#enquetes:not(.poll-detail) .top:after{right:-48px;top:-100px;width:210px;height:165px;border-bottom:13px solid #71c923;box-shadow:0 7px 0 #f5dc20;transform:rotate(-30deg)}
+#enquetes:not(.poll-detail) .poll-brand{gap:10px;padding:0 0 10px;margin-bottom:5px;border-bottom:1px solid #36a2d9}
+#enquetes:not(.poll-detail) .poll-brand img{width:57px;height:57px;border:1px solid #fff;border-radius:13px}
+#enquetes:not(.poll-detail) .poll-brand>div{border-left:3px solid #77c82b;padding-left:10px}
+#enquetes:not(.poll-detail) .poll-brand strong{font-size:clamp(17px,5vw,27px);line-height:1.12;font-weight:800}
+#enquetes:not(.poll-detail) .poll-brand .poll-subtitle{display:block;font-size:8px;letter-spacing:.22em;margin:4px 0;color:#fff}
+#enquetes:not(.poll-detail) .poll-brand small{font-size:clamp(10px,3vw,15px)}
+#enquetes:not(.poll-detail) .top h1{font-size:21px;font-weight:800;min-height:32px}
+#enquetes:not(.poll-detail) .top h1:before{background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20fill%3D%22white%22%3E%3Crect%20x%3D%225%22%20y%3D%2227%22%20width%3D%2210%22%20height%3D%2216%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2217%22%20width%3D%2210%22%20height%3D%2226%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2238%22%20rx%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:none;-webkit-mask:none;width:25px;height:25px}
+#enquetes:not(.poll-detail) .poll-header-back{border:0;background:transparent;font-size:14px;bottom:10px;padding:6px 2px}
+#enquetes:not(.poll-detail) .wrap{padding:6px;background:linear-gradient(#e6f4ff,#f4f8fc)}
+#enquetes:not(.poll-detail) .top:after{top:0;right:-48px;width:180px;height:85px;border:0;border-bottom:13px solid #76c922;box-shadow:0 7px 0 #f5dc20;border-radius:0 0 90% 70%;transform:rotate(-36deg);transform-origin:right bottom}
+#enquetes:not(.poll-detail) .poll-brand{padding-left:clamp(0px,3vw,18px)}
+#enquetes:not(.poll-detail) .poll-brand img{width:60px;height:60px}
+#enquetes:not(.poll-detail) .poll-brand>div{position:relative;z-index:1}
+#enquetes:not(.poll-detail) .poll-brand .poll-subtitle{letter-spacing:.24em}
+#enquetes:not(.poll-detail) .top:after{top:0;right:0;width:40%;height:85px;border:0;border-radius:0;box-shadow:none;transform:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cpath%20d%3D%22M0%20100%20Q130%2094%20200%200%20L200%2032%20Q133%20108%200%20100%22%20fill%3D%22%2378c923%22%2F%3E%3Cpath%20d%3D%22M0%20100%20Q130%20104%20200%2024%20L200%2039%20Q130%20112%200%20100%22%20fill%3D%22%23f5dc20%22%2F%3E%3C%2Fsvg%3E") right bottom/100% 100% no-repeat;z-index:0}
+#enquetes:not(.poll-detail) .poll-brand{padding-bottom:8px;margin-bottom:3px}
+#enquetes:not(.poll-detail) .top h1{min-height:30px}
+#enquetes:not(.poll-detail) .poll-brand .poll-subtitle{position:relative;padding-top:3px}
+#enquetes:not(.poll-detail) .poll-brand .poll-subtitle:before{content:"";position:absolute;top:0;left:0;width:94%;height:2px;background:linear-gradient(90deg,#76c923,#f5dc20,transparent)}
+#enquetes:not(.poll-detail) .poll-brand .poll-subtitle:before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2011%20Q150%20-9%20300%2011%20Q150%205%200%2011%22%20fill%3D%22%2352ae13%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;height:4px;left:12%;width:78%}
+#enquetes:not(.poll-detail) .poll-brand .poll-subtitle{padding-top:0;padding-bottom:5px}
+#enquetes:not(.poll-detail) .poll-brand .poll-subtitle:before{top:auto;bottom:0;left:8%;width:84%;height:4px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%2365b925%22%2F%3E%3Cstop%20offset%3D%22.25%22%20stop-color%3D%22%23d7df25%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23ffdf16%22%2F%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23d7df25%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2365b925%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2011%20Q150%20-9%20300%2011%20Q150%205%200%2011%22%20fill%3D%22url(%23g)%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat}
+#enquetes:not(.poll-detail) .top h1{font-size:19px;padding:0 0 0 58px;white-space:normal}
+#enquetes:not(.poll-detail) .poll-card{background:#fff;border:1px solid #dbe7ef;border-radius:16px;padding:15px;margin:8px 0 12px;box-shadow:0 3px 10px #123c6410}
+#enquetes:not(.poll-detail) .poll-card h2,#enquetes:not(.poll-detail) .poll-card h3{color:#092d58;margin:9px 0;font-weight:800;line-height:1.25}
+#enquetes:not(.poll-detail) .poll-card h2{font-size:21px}
+#enquetes:not(.poll-detail) .poll-card h3{font-size:20px}
+#enquetes:not(.poll-detail) .poll-intro{font-size:14px;line-height:1.5;color:#405b73}
+#enquetes:not(.poll-detail) .poll-small{font-size:12px;line-height:1.45}
+#enquetes:not(.poll-detail) .poll-tag{background:#e8f5dc;color:#367a18;font-weight:800;font-size:11px}
+#enquetes:not(.poll-detail) .poll-tag.closed{background:#e8edf3;color:#52677d}
+#enquetes:not(.poll-detail) .poll-action{background:linear-gradient(110deg,#398b19,#58a921);color:white;border:0;border-radius:10px;min-height:46px;font-weight:800}
+#enquetes:not(.poll-detail) .poll-card:has(.closed) .poll-action{background:#edf4fb;color:#145a93;border:1px solid #c9deef}
+#enquetes:not(.poll-detail) .poll-card h3:after{content:"";display:block;width:75px;height:3px;margin-top:8px;background:linear-gradient(90deg,#59a927,#d7df25,transparent);border-radius:50%}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
@@ -490,7 +544,7 @@ body:has(#enquetes.active.poll-detail) .bottom button b svg{width:25px;height:25
 
 <section id="enquetes" class="page">
 <header class="top"><div class="brand"><button type="button" class="back" onclick="go('home')">‹ Voltar</button><strong>WT · MANDATO EM AÇÃO</strong></div>
-<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><span class="poll-subtitle">APLICATIVO DO MANDATO</span><small>Vereador <b>Wagner Tomaszewski</b></small></div></div><button type="button" class="poll-header-back" onclick="carregarEnquetesPublicas()">‹ Voltar</button><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
+<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><span class="poll-subtitle">APLICATIVO DO MANDATO</span><small>Vereador <b>Wagner Tomaszewski</b></small></div></div><button type="button" class="poll-header-back" onclick="this.closest(\'#enquetes\').classList.contains(\'poll-detail\')?carregarEnquetesPublicas():go(\'home\')">‹ Voltar</button><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
 <main class="wrap">
  <div class="poll-card"><span class="poll-tag">PARTICIPAÇÃO POPULAR</span><h2>O que a comunidade pensa?</h2><p class="poll-intro">As enquetes são consultas de opinião, não votações oficiais. Cada conta com e-mail confirmado pode participar uma vez por enquete. As respostas individuais não são divulgadas.</p><p class="poll-small">Para proteger a votação, o resultado parcial só aparece depois de participar, quando habilitado pelo responsável.</p></div>
  <div id="pollList" aria-live="polite"><div class="poll-info">Carregando enquetes disponíveis...</div></div>
@@ -1035,7 +1089,7 @@ async function carregarEnquetesPublicas(enqueteId){
   for(const e of enquetesPublicas){
    const d=document.createElement('article');d.className='poll-card';
    const fechada=e.fim_em&&new Date(e.fim_em)<=new Date();
-   d.innerHTML='<span class="poll-tag">'+(fechada?'ENCERRADA':'ABERTA')+'</span><h3>'+pollTxt(e.titulo)+'</h3><p class="poll-intro">'+pollTxt(e.descricao||'')+'</p><p class="poll-small">'+(e.fim_em?'Encerra em '+pollTxt(new Date(e.fim_em).toLocaleDateString('pt-BR')):'')+'</p><button type="button" class="poll-action">'+(fechada?'Ver resultados':'Participar da enquete')+'</button>';
+   d.innerHTML='<span class="poll-tag'+(fechada?' closed':'')+'">'+(fechada?'ENCERRADA':'ABERTA')+'</span><h3>'+pollTxt(e.titulo)+'</h3><p class="poll-intro">'+pollTxt(e.descricao||'')+'</p><p class="poll-small">'+(e.fim_em?(fechada?'Encerrada em ':'Encerra em ')+pollTxt(new Date(e.fim_em).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})):'')+'</p><button type="button" class="poll-action">'+(fechada?'Ver resultados':'Participar da enquete')+'</button>';
    d.querySelector('button').onclick=()=>abrirEnquete(e.id);
    alvo.appendChild(d);
   }
