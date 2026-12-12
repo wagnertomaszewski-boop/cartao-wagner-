@@ -326,6 +326,36 @@ body:has(#enquetes.active.poll-detail) #nav-enquetes{background:linear-gradient(
 #enquetes .poll-focus #pollVoltar{display:none}
 #enquetes .poll-focus .poll-status{margin-top:0}
 
+
+/* Fidelidade ao modelo aprovado: somente detalhe de enquete */
+#enquetes.poll-detail .top{padding:12px 12px 9px;background:linear-gradient(120deg,#06315f,#075ba1);border-radius:0 0 16px 16px}
+#enquetes.poll-detail .top:after{right:-48px;top:-100px;width:210px;height:165px;border-bottom:13px solid #71c923;box-shadow:0 7px 0 #f5dc20;transform:rotate(-30deg)}
+#enquetes.poll-detail .poll-brand{gap:10px;padding:0 0 10px;margin-bottom:5px;border-bottom:1px solid #36a2d9}
+#enquetes.poll-detail .poll-brand img{width:57px;height:57px;border:1px solid #fff;border-radius:13px}
+#enquetes.poll-detail .poll-brand>div{border-left:3px solid #77c82b;padding-left:10px}
+#enquetes.poll-detail .poll-brand strong{font-size:clamp(17px,5vw,27px);line-height:1.12;font-weight:800}
+#enquetes.poll-detail .poll-brand .poll-subtitle{display:block;font-size:8px;letter-spacing:.22em;margin:4px 0;color:#fff}
+#enquetes.poll-detail .poll-brand small{font-size:clamp(10px,3vw,15px)}
+#enquetes.poll-detail .top h1{font-size:21px;font-weight:800;min-height:32px}
+#enquetes.poll-detail .top h1:before{background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20fill%3D%22white%22%3E%3Crect%20x%3D%225%22%20y%3D%2227%22%20width%3D%2210%22%20height%3D%2216%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2217%22%20width%3D%2210%22%20height%3D%2226%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2238%22%20rx%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:none;-webkit-mask:none;width:25px;height:25px}
+#enquetes.poll-detail .poll-header-back{border:0;background:transparent;font-size:14px;bottom:10px;padding:6px 2px}
+#enquetes.poll-detail .wrap{padding:6px;background:linear-gradient(#e6f4ff,#f4f8fc)}
+#enquetes .poll-focus{padding:11px;border-radius:19px}
+#enquetes .poll-status .poll-tag{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(#49a80b,#167000);font-size:12px;font-weight:800;padding:7px 10px}
+#enquetes .poll-status .poll-tag:before{content:"";width:19px;height:19px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20fill%3D%22white%22%3E%3Crect%20x%3D%225%22%20y%3D%2227%22%20width%3D%2210%22%20height%3D%2216%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2219%22%20y%3D%2217%22%20width%3D%2210%22%20height%3D%2226%22%20rx%3D%223%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%225%22%20width%3D%2210%22%20height%3D%2238%22%20rx%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#enquetes .poll-status .poll-tag.closed{background:#536575}
+#enquetes .poll-status strong{font-size:12px;background:#f5f9fb;border-radius:9px;padding:5px}
+#enquetes .poll-focus h2{position:relative;border-left:0;padding:0 0 8px 53px;margin:12px 0 8px;font-size:clamp(19px,5.2vw,27px);font-weight:800;background:linear-gradient(90deg,transparent,#68bc22,transparent) bottom 1px right 12%/70% 3px no-repeat}
+#enquetes .poll-focus h2:before{content:"";position:absolute;left:0;top:0;width:44px;height:49px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%227%22%20y%3D%223%22%20width%3D%2227%22%20height%3D%2240%22%20rx%3D%225%22%20fill%3D%22%230868ad%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%229%22%20width%3D%2219%22%20height%3D%2228%22%20rx%3D%221%22%20fill%3D%22white%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2222%22%20r%3D%229%22%20fill%3D%22%23389b17%22%2F%3E%3Cpath%20d%3D%22m16%2022%204%204%207-8%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M28%2030v-8c0-4%205-4%205%200v7l3-2%208%206-3%2011H30l-9-11c-2-3%201-5%204-3l3%203%22%20fill%3D%22white%22%20stroke%3D%22%23092c55%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;border-right:2px solid #68bc22;padding-right:4px}
+#enquetes .poll-focus .poll-intro{font-size:14px;line-height:1.35;padding:8px 10px;background:#e5f1fd}
+#enquetes .poll-focus .poll-choices{gap:5px;margin:9px 0}
+#enquetes .poll-focus .poll-choice{min-height:44px;padding:6px 9px;border-radius:18px;font-size:14px;font-weight:600;background:#fafcfd}
+#enquetes .poll-focus .poll-choice:focus-within{outline:2px solid #348e19;outline-offset:1px}
+#enquetes .poll-focus .poll-action{background:linear-gradient(#42a800,#167000);font-weight:800;font-size:16px;border-radius:13px}
+#enquetes .poll-focus .poll-privacy{display:block;position:relative;padding:9px 9px 9px 36px;font-size:12px;background:#e5f1fd}
+#enquetes .poll-focus .poll-privacy:before{position:absolute;left:9px;top:10px;width:21px;height:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M24%204%2041%2011v13c0%2010-8%2016-17%2021C15%2040%207%2034%207%2024V11Z%22%20fill%3D%22none%22%20stroke%3D%22%230868ad%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22m15%2024%206%206%2012-13%22%20fill%3D%22none%22%20stroke%3D%22%230868ad%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:none;-webkit-mask:none}
+body:has(#enquetes.active.poll-detail) #nav-enquetes{background:linear-gradient(#087bce,#062f5c);border-bottom:5px solid #61bb1e}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
@@ -407,7 +437,7 @@ body:has(#enquetes.active.poll-detail) #nav-enquetes{background:linear-gradient(
 
 <section id="enquetes" class="page">
 <header class="top"><div class="brand"><button type="button" class="back" onclick="go('home')">‹ Voltar</button><strong>WT · MANDATO EM AÇÃO</strong></div>
-<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><small>Vereador Wagner Tomaszewski</small></div></div><button type="button" class="poll-header-back" onclick="carregarEnquetesPublicas()">‹ Voltar</button><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
+<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><span class="poll-subtitle">APLICATIVO DO MANDATO</span><small>Vereador <b>Wagner Tomaszewski</b></small></div></div><button type="button" class="poll-header-back" onclick="carregarEnquetesPublicas()">‹ Voltar</button><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
 <main class="wrap">
  <div class="poll-card"><span class="poll-tag">PARTICIPAÇÃO POPULAR</span><h2>O que a comunidade pensa?</h2><p class="poll-intro">As enquetes são consultas de opinião, não votações oficiais. Cada conta com e-mail confirmado pode participar uma vez por enquete. As respostas individuais não são divulgadas.</p><p class="poll-small">Para proteger a votação, o resultado parcial só aparece depois de participar, quando habilitado pelo responsável.</p></div>
  <div id="pollList" aria-live="polite"><div class="poll-info">Carregando enquetes disponíveis...</div></div>
