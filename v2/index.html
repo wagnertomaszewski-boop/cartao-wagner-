@@ -121,7 +121,27 @@ button.project-card:focus-visible{outline:3px solid #0868bd;outline-offset:2px}
 body.com-foto-ampliada{overflow:hidden}
 .project-card .project-tap{display:block;margin-top:11px;color:#0768bd;font-size:13px;font-weight:800}
 
-/* Enquetes comunitarias: mesmo visual azul e branco do Mandato em Acao V2 */
+#enquetes.poll-detail .wrap > .poll-card{display:none}
+#enquetes.poll-detail .top{background:linear-gradient(120deg,#063365,#0968b5);color:white}
+#enquetes .poll-brand{display:none}
+#enquetes.poll-detail .poll-brand{display:flex;align-items:center;gap:12px;padding:8px 0 12px;border-bottom:3px solid #70c52c;margin-bottom:12px}
+.poll-brand img{width:58px;height:58px;border-radius:14px}
+.poll-brand strong{font-size:clamp(19px,5vw,26px);color:white;display:block}
+.poll-brand small{color:white;font-size:12px}
+#enquetes.poll-detail .top > .brand,#enquetes.poll-detail .top > p{display:none}
+#enquetes.poll-detail .top h1{font-size:23px;margin:0}
+#enquetes .poll-focus{padding:16px;border-radius:20px;box-shadow:0 5px 18px #123b6526}
+#enquetes .poll-focus h2{font-size:clamp(23px,6vw,30px);line-height:1.18;color:#092c55;margin:16px 0}
+#enquetes .poll-focus .poll-intro{background:#e9f3ff;color:#163652;padding:13px;border-radius:12px;font-size:16px}
+#enquetes .poll-focus .poll-choice{font-size:16px;font-weight:600;color:#102542;min-height:52px}
+#enquetes .poll-focus .poll-choice:has(input:checked){background:#e9f7df;border-color:#398c21}
+#enquetes .poll-focus .poll-choice input{accent-color:#267b18}
+#enquetes .poll-focus .poll-action{background:linear-gradient(180deg,#348e19,#17640d);font-size:17px;min-height:52px}
+#enquetes .poll-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+#enquetes .poll-status .poll-tag{background:#237b16;color:white}
+#enquetes .poll-status .poll-tag.closed{background:#536575}
+#enquetes .poll-focus .poll-privacy{background:#e9f3ff;padding:12px;border-radius:12px;color:#163652;font-size:13px;line-height:1.5;margin-top:14px}
+ /* Enquetes comunitarias: mesmo visual azul e branco do Mandato em Acao V2 */
 .poll-card{background:#fff;border-radius:18px;padding:18px;border:1px solid #dbe7f1;box-shadow:0 4px 18px #1a44631a;margin:13px 0}
 .poll-card h2,.poll-card h3{color:#193d60;margin:5px 0 10px}
 .poll-intro{color:#627993;font-size:14px;line-height:1.5}
@@ -349,7 +369,7 @@ body{background:#e9eff6}
 
 <section id="enquetes" class="page">
 <header class="top"><div class="brand"><button type="button" class="back" onclick="go('home')">‹ Voltar</button><strong>WT · MANDATO EM AÇÃO</strong></div>
-<h1>Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
+<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><small>Vereador Wagner Tomaszewski</small></div></div><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
 <main class="wrap">
  <div class="poll-card"><span class="poll-tag">PARTICIPAÇÃO POPULAR</span><h2>O que a comunidade pensa?</h2><p class="poll-intro">As enquetes são consultas de opinião, não votações oficiais. Cada conta com e-mail confirmado pode participar uma vez por enquete. As respostas individuais não são divulgadas.</p><p class="poll-small">Para proteger a votação, o resultado parcial só aparece depois de participar, quando habilitado pelo responsável.</p></div>
  <div id="pollList" aria-live="polite"><div class="poll-info">Carregando enquetes disponíveis...</div></div>
@@ -879,11 +899,13 @@ document.addEventListener('DOMContentLoaded',atualizarDestaqueEnquete);
 window.addEventListener('pageshow',evento=>{if(evento.persisted)atualizarDestaqueEnquete()});
 async function carregarEnquetesPublicas(enqueteId){
  const alvo=$poll('pollList');if(!alvo)return;
+ $poll('enquetes').classList.toggle('poll-detail',typeof enqueteId==='number'||typeof enqueteId==='string');$poll('pollHeading').textContent=$poll('enquetes').classList.contains('poll-detail')?'Enquete':'Enquetes da comunidade';
  alvo.innerHTML='<div class="poll-info">Consultando enquetes...</div>';
  try{
   const dados=await pollApi('/rest/v1/enquetes_mandato?select=id,titulo,descricao,fim_em,resultados_apos_voto&publicada=eq.true&order=inicio_em.desc');
   enquetesPublicas=Array.isArray(dados)?dados:[];
-  if(enquetesPublicas.some(e=>e.id===enqueteId))return abrirEnquete(enqueteId);
+  const direta=enquetesPublicas.find(e=>String(e.id)===String(enqueteId));if(direta)return abrirEnquete(direta.id);
+  $poll('enquetes').classList.remove('poll-detail');$poll('pollHeading').textContent='Enquetes da comunidade';
   if(!enquetesPublicas.length){
    alvo.innerHTML='<div class="poll-card"><span class="poll-tag">EM PREPARAÇÃO</span><h3>Enquetes em breve</h3><p class="poll-intro">As enquetes serão exibidas aqui quando forem publicadas pelo mandato.</p><div class="poll-info">A votação ainda não foi aberta. Estamos finalizando a verificação por e-mail antes de abrir a participação.</div></div>';
    return;
@@ -901,16 +923,17 @@ async function carregarEnquetesPublicas(enqueteId){
 async function abrirEnquete(id){
  const e=enquetesPublicas.find(e=>e.id===id);if(!e)return;
  enqueteAtual=e;opcaoEscolhida=null;
+ $poll('enquetes').classList.add('poll-detail');$poll('pollHeading').textContent='Enquete';window.scrollTo(0,0);
  const alvo=$poll('pollList');alvo.innerHTML='<div class="poll-card">Carregando opções...</div>';
  try{
   const ops=await pollApi('/rest/v1/enquete_opcoes_mandato?select=id,texto,ordem&enquete_id=eq.'+encodeURIComponent(id)+'&order=ordem.asc,id.asc');
   const fechada=e.fim_em && new Date(e.fim_em)<=new Date();
-  let html='<div class="poll-card"><button type="button" id="pollVoltar" class="poll-back">‹ Voltar</button><h2>'+pollTxt(e.titulo)+'</h2><p class="poll-intro">'+pollTxt(e.descricao||'')+'</p>';
+  let html='<div class="poll-card poll-focus"><button type="button" id="pollVoltar" class="poll-back">‹ Voltar</button><div class="poll-status"><span class="poll-tag'+(fechada?' closed':'')+'">'+(fechada?'ENQUETE ENCERRADA':'ENQUETE ABERTA')+'</span><strong>'+ (e.fim_em?'Até '+pollTxt(new Date(e.fim_em).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})):'')+'</strong></div><h2>'+pollTxt(e.titulo)+'</h2><p class="poll-intro">'+pollTxt(e.descricao||'')+'</p>';
   if(!fechada){
    html+='<div class="poll-choices">';for(const o of ops){html+='<label class="poll-choice"><input type="radio" name="poll_opcao" value="'+Number(o.id)+'"><span>'+pollTxt(o.texto)+'</span></label>';}html+='</div>';
    html+='<button type="button" id="pollVotar" class="poll-action" disabled>Confirmar minha escolha</button>';
   }else html+='<button id="pollResultados" type="button" class="poll-action">Consultar resultados</button>';
-  html+='<div id="pollFeedback" class="poll-info" style="display:none" role="status"></div><div id="pollAuth"></div><div id="pollResultado"></div></div>';
+  html+='<div id="pollFeedback" class="poll-info" style="display:none" role="status"></div><div id="pollAuth"></div><div id="pollResultado"></div><div class="poll-privacy">Uma participação por e-mail confirmado. As respostas individuais não são divulgadas. '+(e.resultados_apos_voto?'Resultado parcial disponível após participar.':'Resultado parcial não é divulgado.')+'</div></div>';
   alvo.innerHTML=html;
   $poll('pollVoltar').onclick=carregarEnquetesPublicas;
   if(fechada)$poll('pollResultados').onclick=()=>mostrarResultadosEnquete(e.id);
