@@ -288,6 +288,33 @@ body{background:#e9eff6}
 #acompanhar .campo-chave-consulta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px}
 #acompanhar .campo-chave-consulta input{margin:0;min-width:0}
 #mostrarChaveV2{min-height:44px;border:1px solid #bac8d7;border-radius:10px;padding:0 10px;background:#edf6ff;color:#084c82;font-weight:700}
+
+/* Enquete: refinamento visual isolado, sem alterar fluxo ou dados */
+#enquetes.poll-detail .top{position:relative;overflow:hidden;padding:10px 15px 12px;background:linear-gradient(135deg,#06244e,#075da5);border-radius:0 0 18px 18px}
+#enquetes.poll-detail .top:after{content:"";position:absolute;right:-45px;top:-70px;width:160px;height:155px;border-radius:50%;border-bottom:9px solid #77c92b;box-shadow:0 5px 0 #f4cf32;transform:rotate(-25deg);pointer-events:none}
+#enquetes.poll-detail .poll-brand{position:relative;z-index:1;gap:9px;padding:0 0 8px;margin-bottom:7px;border-bottom:2px solid #72c62b}
+#enquetes.poll-detail .poll-brand img{width:45px;height:45px;border-radius:10px}
+#enquetes.poll-detail .poll-brand strong{font-size:clamp(17px,4.8vw,24px)}
+#enquetes.poll-detail .poll-brand small{font-size:11px}
+#enquetes.poll-detail .top h1{font-size:18px;text-align:center}
+#enquetes.poll-detail .top h1:before{content:"▂▅▇";display:inline-block;margin-right:8px;color:#fff}
+#enquetes.poll-detail .wrap{padding:8px}
+#enquetes .poll-focus{margin:0;padding:12px;border-radius:18px}
+#enquetes .poll-focus .poll-back{padding:5px 9px;font-size:13px}
+#enquetes .poll-status{margin-top:9px;gap:5px;font-size:12px}
+#enquetes .poll-status .poll-tag{font-size:11px;padding:6px 9px;background:linear-gradient(135deg,#368b15,#17660c)}
+#enquetes .poll-status .poll-tag.closed{background:#536575}
+#enquetes .poll-status strong:not(:empty):before{content:"▦";color:#267b18;margin-right:5px}
+#enquetes .poll-focus h2{font-size:clamp(21px,5.7vw,28px);margin:11px 0;line-height:1.16;border-left:3px solid #65b823;padding-left:9px}
+#enquetes .poll-focus .poll-intro{margin:8px 0;padding:9px 10px;font-size:14px;line-height:1.4}
+#enquetes .poll-focus .poll-choices{gap:6px;margin:10px 0}
+#enquetes .poll-focus .poll-choice{margin:0;padding:8px 10px;min-height:44px;font-size:14px;line-height:1.25;gap:9px}
+#enquetes .poll-focus .poll-choice:has(input:checked){background:#e9f7df;border-color:#398c21}
+#enquetes .poll-focus .poll-action{min-height:46px;padding:10px;font-size:15px}
+#enquetes .poll-focus #pollVotar:before{content:"✓";margin-right:8px}
+#enquetes .poll-focus .poll-privacy{margin-top:9px;padding:9px;font-size:12px;line-height:1.4}
+body:has(#enquetes.active.poll-detail) #nav-enquetes{background:linear-gradient(160deg,#0875ca,#07396d);color:#fff;border-radius:12px;border-bottom:4px solid #70c52c;padding:5px 2px}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
