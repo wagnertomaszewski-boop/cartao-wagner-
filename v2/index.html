@@ -383,6 +383,18 @@ body:has(#enquetes.active.poll-detail) .bottom button:not(.active){color:#435b70
 body:has(#enquetes.active.poll-detail) .bottom button b svg{width:25px;height:25px}
 @media(max-width:350px){#enquetes .poll-status strong{font-size:11px}#enquetes .poll-status .poll-tag{font-size:10px}#enquetes.poll-detail .poll-brand img{width:50px;height:50px}}
 
+
+/* Correção de acabamento: curva vetorial e densidade */
+#enquetes.poll-detail .top:after{top:0;right:0;width:40%;height:85px;border:0;border-radius:0;box-shadow:none;transform:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20100%22%3E%3Cpath%20d%3D%22M0%20100%20Q130%2094%20200%200%20L200%2032%20Q133%20108%200%20100%22%20fill%3D%22%2378c923%22%2F%3E%3Cpath%20d%3D%22M0%20100%20Q130%20104%20200%2024%20L200%2039%20Q130%20112%200%20100%22%20fill%3D%22%23f5dc20%22%2F%3E%3C%2Fsvg%3E") right bottom/100% 100% no-repeat;z-index:0}
+#enquetes.poll-detail .poll-brand{padding-bottom:8px;margin-bottom:3px}
+#enquetes.poll-detail .top h1{min-height:30px}
+#enquetes .poll-focus .poll-choice{font-weight:700;min-height:44px;padding:5px 9px}
+#enquetes .poll-focus .poll-choices{gap:4px;margin:7px 0}
+#enquetes .poll-focus h2{margin:9px 0 6px}
+#enquetes .poll-focus .poll-intro{margin:6px 0;padding:7px 10px;line-height:1.32}
+#enquetes .poll-focus .poll-action{font-weight:900;letter-spacing:-.15px}
+#enquetes .poll-focus .poll-privacy{margin-top:7px}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
