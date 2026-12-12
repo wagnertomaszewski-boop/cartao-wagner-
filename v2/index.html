@@ -315,6 +315,17 @@ body{background:#e9eff6}
 #enquetes .poll-focus .poll-privacy{margin-top:9px;padding:9px;font-size:12px;line-height:1.4}
 body:has(#enquetes.active.poll-detail) #nav-enquetes{background:linear-gradient(160deg,#0875ca,#07396d);color:#fff;border-radius:12px;border-bottom:4px solid #70c52c;padding:5px 2px}
 
+
+#enquetes.poll-detail .top h1{display:flex;align-items:center;justify-content:center;gap:7px;min-height:30px;padding:0 66px}
+#enquetes.poll-detail .top h1:before{content:"";width:23px;height:23px;margin:0;background:white;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='13' width='4' height='8' rx='1'/%3E%3Crect x='10' y='8' width='4' height='13' rx='1'/%3E%3Crect x='17' y='3' width='4' height='18' rx='1'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='13' width='4' height='8' rx='1'/%3E%3Crect x='10' y='8' width='4' height='13' rx='1'/%3E%3Crect x='17' y='3' width='4' height='18' rx='1'/%3E%3C/svg%3E") center/contain no-repeat;flex:none}
+#enquetes .poll-status strong:not(:empty):before{content:"";display:inline-block;width:16px;height:16px;vertical-align:-3px;background:#267b18;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M7 3v4M17 3v4M3 10h18'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M7 3v4M17 3v4M3 10h18'/%3E%3C/svg%3E") center/contain no-repeat}
+#enquetes .poll-focus .poll-privacy{display:flex;align-items:flex-start;gap:8px}
+#enquetes .poll-focus .poll-privacy:before{content:"";width:18px;height:18px;flex:none;background:#165a89;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E") center/contain no-repeat}
+#enquetes .poll-header-back{display:none}
+#enquetes.poll-detail .poll-header-back{display:block;position:absolute;left:15px;bottom:12px;z-index:2;border:1px solid #ffffff80;border-radius:8px;padding:6px 8px;background:#ffffff12;color:white;font-size:12px;font-weight:700;cursor:pointer}
+#enquetes .poll-focus #pollVoltar{display:none}
+#enquetes .poll-focus .poll-status{margin-top:0}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
@@ -396,7 +407,7 @@ body:has(#enquetes.active.poll-detail) #nav-enquetes{background:linear-gradient(
 
 <section id="enquetes" class="page">
 <header class="top"><div class="brand"><button type="button" class="back" onclick="go('home')">‹ Voltar</button><strong>WT · MANDATO EM AÇÃO</strong></div>
-<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><small>Vereador Wagner Tomaszewski</small></div></div><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
+<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><small>Vereador Wagner Tomaszewski</small></div></div><button type="button" class="poll-header-back" onclick="carregarEnquetesPublicas()">‹ Voltar</button><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
 <main class="wrap">
  <div class="poll-card"><span class="poll-tag">PARTICIPAÇÃO POPULAR</span><h2>O que a comunidade pensa?</h2><p class="poll-intro">As enquetes são consultas de opinião, não votações oficiais. Cada conta com e-mail confirmado pode participar uma vez por enquete. As respostas individuais não são divulgadas.</p><p class="poll-small">Para proteger a votação, o resultado parcial só aparece depois de participar, quando habilitado pelo responsável.</p></div>
  <div id="pollList" aria-live="polite"><div class="poll-info">Carregando enquetes disponíveis...</div></div>
