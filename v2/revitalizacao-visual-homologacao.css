@@ -244,3 +244,56 @@
  :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-section-identity img {width:46px;height:46px;flex-basis:46px;}
  :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy strong{font-size:17px;}
 }
+
+/* Menu inferior V2: uma única identidade ativa para TODAS as abas */
+body .bottom {
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ align-items:stretch;gap:4px;padding:7px 6px calc(9px + env(safe-area-inset-bottom));
+ background:#fff;border-top:1px solid #dce8f1;box-shadow:0 -6px 23px rgba(8,55,105,.08);
+ min-height:78px;
+}
+body .bottom button {
+ appearance:none;min-width:0;min-height:62px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:5px;
+ margin:0;padding:7px 2px 6px!important;
+ font-size:12px;line-height:1.18;letter-spacing:0;text-align:center;
+ border:0;border-bottom:4px solid transparent;border-radius:13px;
+ color:#687b8e;background:transparent;
+ font-family:inherit;font-weight:500;box-sizing:border-box;
+}
+body .bottom button b {
+ flex:0 0 26px;width:30px;height:26px;display:flex;align-items:center;
+ justify-content:center;margin:0;padding:0;line-height:1;color:inherit;
+}
+body .bottom button b svg {width:25px;height:25px;stroke:currentColor;display:block;margin:0;}
+body .bottom button .nav-label {
+ flex:0 0 auto;width:100%;min-width:0;
+ display:block;margin:0;padding:0;text-align:center;
+ color:inherit;font:inherit;line-height:1.2;white-space:nowrap;
+}
+body .bottom button.active,
+body:has(#enquetes.active.poll-detail) #nav-enquetes,
+body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes {
+ background:linear-gradient(160deg,#0a82d9,#064475)!important;
+ color:#fff!important;
+ border:0!important;border-bottom:4px solid #78c822!important;
+ border-radius:13px!important;box-shadow:0 3px 9px rgba(4,81,143,.16);
+ padding:7px 2px 6px!important;
+ font-weight:750;min-height:62px;
+}
+body .bottom button.active :is(b,.nav-label,svg),
+body:has(#enquetes.active.poll-detail) #nav-enquetes :is(b,.nav-label,svg),
+body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes :is(b,.nav-label,svg){color:#fff!important;stroke:currentColor;}
+body .bottom button:focus-visible {outline:3px solid #efc43a;outline-offset:2px;}
+@media(max-width:380px){
+ body .bottom {gap:2px;padding-left:3px;padding-right:3px;}
+ body .bottom button {font-size:10.5px;min-height:61px;}
+ body .bottom button .nav-label{font-size:10.5px;}
+}
+@media(prefers-reduced-motion:no-preference){
+ body .bottom button {transition:background-color .15s ease,color .15s ease;}
+}
+/* Refinamento: cartões e filtros com pontos de toque consistentes */
+#projetos .project-filter {min-height:45px;}
+#solicitar .cat {min-height:60px;}
+#noticias .card {overflow-wrap:anywhere;}
