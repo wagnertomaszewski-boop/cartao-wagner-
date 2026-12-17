@@ -364,3 +364,40 @@ body .bottom button.active b svg {filter:drop-shadow(0 1px 1px rgba(0,0,0,.16));
 #projetos .project-search input{flex:1;min-width:0;width:100%;min-height:46px;padding:9px 0;background:transparent;border:0;outline:0;color:#123754;font-size:14px;}
 #projetos .project-search input::placeholder{color:#697d8e;opacity:1;}
 #projetos .project-search small{font-size:12px;color:#667c8e;line-height:1.4;}
+
+/* Informações rotativas na capa e central de oportunidades - homologação */
+.v2-rotator{margin:12px 0 17px;border-radius:21px;background:#fff;border:1px solid #d5e5f0;box-shadow:0 8px 22px rgba(5,52,103,.08);overflow:hidden}
+.v2-rotator-head{padding:13px 17px 0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;color:#153957}
+.v2-rotator-head strong{font-size:17px;font-weight:900}
+.v2-rotator-head span{font-size:11px;color:#597489;text-align:right}
+.v2-rotator-stage{position:relative;padding:11px 13px 0}
+.v2-rotator-slide{border-radius:16px;padding:17px 16px;min-height:172px;background:linear-gradient(125deg,#0c69b6,#06416e);color:#fff}
+.v2-rotator-slide[hidden]{display:none!important}
+.v2-rotator-slide[data-slide="1"]{background:linear-gradient(120deg,#098662,#065c60)}
+.v2-rotator-slide[data-slide="2"]{background:linear-gradient(120deg,#0e689e,#0e365d)}
+.v2-rotator-slide[data-slide="3"]{background:linear-gradient(120deg,#1563aa,#075b45)}
+.v2-rotator-slide .v2-rotator-tag{display:inline-block;border-radius:99px;padding:5px 9px;margin-bottom:9px;background:rgba(255,255,255,.17);font-size:10px;letter-spacing:.08em;font-weight:900}
+.v2-rotator-slide h2{color:#fff;font-size:20px;line-height:1.17;margin:0 0 7px}
+.v2-rotator-slide p{font-size:12.5px;line-height:1.48;color:#eaf7ff;margin:0 0 13px}
+.v2-rotator-slide button{background:#fff;color:#075b9a;border:0;border-radius:10px;font-weight:850;padding:10px 12px;min-height:41px;cursor:pointer}
+.v2-rotator-controls{display:flex;align-items:center;justify-content:center;gap:11px;padding:7px 12px 9px}
+.v2-rotator-controls>button{border:0;background:#eaf3fb;color:#09578f;border-radius:10px;min-width:35px;min-height:36px;font-size:21px;font-weight:750}
+.v2-rotator-controls #rotatorPausar{font-size:11px;min-width:59px;background:transparent;color:#375b79}
+.v2-rotator-dots{display:flex;align-items:center;justify-content:center;gap:8px;flex:1}
+.v2-rotator-dots button{width:9px;height:9px;padding:0;border:0;border-radius:100%;background:#b5cadb}
+.v2-rotator-dots button.active{width:25px;border-radius:99px;background:#0b6db5}
+.v2-job-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:linear-gradient(125deg,#e9f7f0,#eef6ff);border:1px solid #bee4d6;border-radius:18px;padding:14px 15px;margin:0 0 17px;color:#13426b;box-shadow:0 4px 14px rgba(4,76,99,.06);cursor:pointer}
+.v2-job-entry .v2-job-icon{background:#d0eee0;border-radius:11px;padding:10px;font-size:23px}
+.v2-job-entry>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.v2-job-entry strong{font-size:16px;line-height:1.2}
+.v2-job-entry small{font-size:12px;color:#4c7286}
+.v2-job-entry>span:last-child{font-size:26px}
+#oportunidades .v2-jobs .card{background:#fff;border:1px solid #d5e5f0;border-radius:23px;padding:20px;margin-bottom:15px;box-shadow:0 7px 18px rgba(6,51,91,.07)}
+#oportunidades .v2-jobs h2{font-size:21px;color:#133754;margin:9px 0 9px}
+#oportunidades .v2-jobs p{font-size:14px;line-height:1.5;color:#486276}
+#oportunidades .v2-jobs-badge{display:inline-flex;padding:6px 10px;border-radius:99px;background:#e1f2e5;color:#286b3d;font-size:11px;font-weight:900}
+#oportunidades .v2-jobs-note{background:#edf6fd;border-left:3px solid #237ebd;padding:11px 12px;border-radius:8px;font-size:12.5px!important}
+#oportunidades .v2-jobs-empty{padding:14px;border:1px dashed #bbd3e4;border-radius:13px;color:#1d4764;background:#f8fcff}
+#oportunidades .v2-job-email{display:block;background:linear-gradient(115deg,#0e74c4,#06538c);color:#fff;font-weight:850;text-align:center;padding:14px 12px;border-radius:13px;text-decoration:none}
+#oportunidades .v2-job-email:focus-visible,.v2-rotator button:focus-visible,.v2-job-entry:focus-visible{outline:3px solid #efc638;outline-offset:3px}
+@media(max-width:390px){.v2-rotator-head span{font-size:10px}.v2-rotator-slide{min-height:192px}}
