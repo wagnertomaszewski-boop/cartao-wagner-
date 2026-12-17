@@ -186,3 +186,61 @@
  #solicitar #usarGpsPrivado,#solicitar #mapaPrivado,#solicitar #semLocalizacao {width:100%;margin-right:0;}
  #home .home-grid .tile{padding:12px!important;}
 }
+
+
+/* Identidade única: páginas internas seguem o cabeçalho validado nas Enquetes */
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top {
+ background:linear-gradient(120deg,#06315f,#075ba1)!important;
+ padding:12px 15px 15px!important;
+ border-radius:0 0 20px 20px!important;
+ position:relative;overflow:hidden;isolation:isolate;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top:after{
+ content:""!important;position:absolute;right:-48px;top:0;left:auto;bottom:auto;width:180px;height:85px;
+ border:0!important;border-bottom:13px solid #76c922!important;box-shadow:0 7px 0 #f5dc20;
+ border-radius:0 0 90% 70%;transform:rotate(-36deg);transform-origin:right bottom;pointer-events:none;z-index:0;
+ background:transparent!important;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top .brand {
+ position:absolute;left:15px;bottom:13px;z-index:2;display:block;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top .brand .back {
+ display:inline-flex;align-items:center;padding:7px 0;background:transparent;border:0;
+ color:white;font-size:14px;min-height:36px;cursor:pointer;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-section-identity {
+ position:relative;z-index:1;display:flex;align-items:center;gap:10px;
+ padding:0 0 10px;margin:0 0 8px;border-bottom:1px solid #36a2d9;min-height:76px;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-section-identity img {
+ width:57px;height:57px;object-fit:contain;flex:0 0 57px;border-radius:13px;border:1px solid #fff;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy{
+ display:flex;flex-direction:column;min-width:0;border-left:3px solid #77c82b;padding-left:10px;color:#fff;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy strong{
+ font-size:clamp(17px,5vw,27px);line-height:1.12;font-weight:800;color:#fff;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy span{
+ font-size:8px;letter-spacing:.22em;margin:5px 0 10px;color:#fff;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy small{
+ font-size:clamp(10px,3vw,15px);color:#fff;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top h1{
+ margin:0;min-height:42px;padding:3px 0 0 76px;
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ font-size:clamp(18px,5.1vw,23px)!important;line-height:1.2;font-weight:800;
+ color:white;position:relative;z-index:1;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top > p {display:none;}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .wrap {
+ background:linear-gradient(#e8f4ff,#f5f9fd 340px);padding-top:12px;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .wrap > .card:first-child {
+ box-shadow:0 4px 16px rgba(18,60,96,.085);
+}
+@media(max-width:365px){
+ :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-section-identity img {width:46px;height:46px;flex-basis:46px;}
+ :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy strong{font-size:17px;}
+}
