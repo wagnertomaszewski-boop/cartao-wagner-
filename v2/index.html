@@ -798,10 +798,10 @@ function aplicarFiltroProjetos(filtro){
  let total=0;
  for(const card of ordenados){
   const visivel=filtro==='todos'||card.dataset.type.split(' ').includes(filtro);
-  const busca=(document.getElementById('buscaProjetosV2')?.value||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
+  const busca=(document.getElementById('buscaProjetosV2')?.value||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
   const registro=Array.isArray(listaProjetosPublicos)?listaProjetosPublicos.find(p=>String(p.id)===card.dataset.projectId):null;
-  const conteudo=[registro?.titulo,registro?.referencia,registro?.resumo,registro?.area,registro?.situacao].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
-  const corresponde=!busca||busca.split(/\\s+/).every(palavra=>conteudo.includes(palavra));
+  const conteudo=[registro?.titulo,registro?.referencia,registro?.resumo,registro?.area,registro?.situacao].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const corresponde=!busca||busca.split(/\s+/).every(palavra=>conteudo.includes(palavra));
   const exibir=visivel&&corresponde;
   card.style.display=exibir?'block':'none';
   if(exibir)total++;
