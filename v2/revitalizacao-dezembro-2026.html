@@ -472,7 +472,7 @@ body:has(#enquetes.active.poll-detail) .bottom button b svg{width:25px;height:25
 #enquetes:not(.poll-detail) #pollList .poll-date:not(:empty):before{content:"";width:21px;height:21px;flex:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23438b20%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%203v5M17%203v5M3%2010h18M7%2014h2m3%200h2m3%200h1M7%2017h2m3%200h2%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gradient(#087bce,#062f5c);color:#fff;border-radius:12px;border-bottom:5px solid #61bb1e;padding:5px 2px}
 </style>
-<link rel="stylesheet" href="./revitalizacao-visual-homologacao.css?v=12">
+<link rel="stylesheet" href="./revitalizacao-visual-homologacao.css?v=13">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
 </head>
@@ -691,9 +691,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
 <p class="muted">Pedido de Informação · Fiscalização</p>
 <h2 id="iluminacao-interior-titulo"><a href="https://www.vereadorwagner.com.br/noticias/iluminacao-interior.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:0.14em">Iluminação pública no interior em foco</a></h2>
 <figure style="margin:12px 0">
-  <a href="https://www.vereadorwagner.com.br/noticias/iluminacao-interior.html" target="_blank" rel="noopener noreferrer" aria-labelledby="iluminacao-interior-titulo" style="display:block;max-width:721px">
-    <img src="./fiscalizacao-cip-jornal.webp" width="1046" height="186" loading="lazy" decoding="async" alt="Fiscalização da CIP: o mandato apresentou 11 perguntas ao Executivo sobre a contribuição para o custeio da iluminação pública" style="display:block;width:100%;height:auto;max-height:340px;object-fit:cover;border-radius:12px">
-  </a>
+  <a href="https://www.vereadorwagner.com.br/noticias/iluminacao-interior.html" target="_blank" rel="noopener noreferrer" class="v2-cip-excerpt"><strong>Fiscalização da CIP</strong>O mandato apresentou 11 perguntas ao Executivo sobre a contribuição para o custeio da iluminação pública.</a>
   <figcaption style="margin-top:6px;font-size:0.85rem">Trecho do Jornal Mandato em Ação.</figcaption>
 </figure>
 <p>O mandato encaminhou ao Executivo um Pedido de Informação com <strong>11 perguntas</strong> sobre a contribuição para o custeio da iluminação pública (CIP) e a aplicação dos recursos. O acompanhamento dá atenção especial à iluminação nas comunidades do interior.</p>
@@ -1024,7 +1022,7 @@ async function abrirDetalhesProjeto(id){
   let etapas=Array.isArray(x.etapas)?x.etapas:[];
   html+='<section class="detail-sec"><h3>🗓 Linha do tempo</h3>';
   if(etapas.length){
-    html+='<div class="detail-line">'+etapas.map(e=>'<div class="detail-step"><strong>'+seguroTxt(e.titulo||'Etapa')+'</strong><small>'+seguroTxt(e.data||'Data não informada')+'</small><span>'+seguroTxt(e.descricao||'')+'</span></div>').join('')+'</div>';
+    html+='<div class="detail-line">'+etapas.map(e=>'<div class="detail-step"><strong>'+seguroTxt(e.titulo||'Etapa')+'</strong><small>'+seguroTxt(String(e.data||'Data não informada').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1'))+'</small><span>'+seguroTxt(e.descricao||'')+'</span></div>').join('')+'</div>';
   }else{
     html+='<p>Nenhuma etapa adicional cadastrada.</p>';
   }
