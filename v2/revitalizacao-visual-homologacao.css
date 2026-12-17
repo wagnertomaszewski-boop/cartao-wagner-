@@ -525,3 +525,47 @@ body .bottom button .nav-label {font-size:12px!important;letter-spacing:0!import
 body .bottom button:not(.active) .nav-label { color:#40576d; font-weight:700; }
 body .bottom button.active .nav-label,
 body:has(#enquetes.active) #nav-enquetes .nav-label { color:#fff!important; }
+
+/* Acabamento de uso real no celular — dezembro/2026 */
+html {scroll-behavior:auto;}
+#home .v2-job-icon svg {width:25px;height:25px;display:block;}
+@media(max-width:579px){
+ #home .home-grid .tile {display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:0;}
+ #home .home-grid .tile .ico {flex:none;}
+ #home .home-grid .tile .tile-copy {width:100%;}
+ #home .home-grid .tile .tile-copy strong {margin-top:12px;}
+}
+#solicitar .categories .cat b {height:37px;border-radius:10px;color:#0a609e;background:#edf5fc;}
+#solicitar .categories .cat b svg {width:24px;height:24px;display:block;}
+#solicitar .categories .cat.active b {background:#d8ebfc;color:#07528e;}
+#solicitar #usarGpsPrivado {width:100%;margin:4px 0;}
+#solicitar #mapaPrivado,#solicitar #semLocalizacao {width:calc(50% - 8px);margin:4px 0;vertical-align:top;}
+#solicitar #mapaPrivado {margin-right:4px;}
+#solicitar #semLocalizacao {margin-left:4px;}
+#solicitar #confirmarMapa {width:100%;margin:4px 0;}
+#solicitar #confirmarMapa[hidden],#solicitar #mapaEscolha[hidden]{display:none!important;}
+#solicitar #confirmarMapa:disabled {opacity:.55;cursor:not-allowed;}
+#projetos .project-head {margin-bottom:10px;}
+#projetos .project-search {margin:12px 0;}
+#projetos .project-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:0 0 6px;align-items:stretch;}
+#projetos .project-filter {width:100%;min-width:0;padding:7px 6px;min-height:40px;white-space:normal;line-height:1.2;text-align:center;font-size:12px;}
+@media(min-width:600px){#projetos .project-filters{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media(max-width:320px){#projetos .project-filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
+#projetos .project-card .project-info {gap:5px 10px;font-size:13px;line-height:1.35;}
+#projetos .project-info span {display:inline-flex;align-items:flex-start;gap:5px;min-width:0;color:#405970;}
+#projetos .project-info .project-ref {font-weight:700;color:#254762;}
+#projetos .project-info svg {width:15px;height:15px;flex:none;margin-top:2px;color:#386d94;}
+#projetos .project-state-row {margin-top:8px;}
+.v2-status {display:inline-flex;align-items:center;gap:6px;border-radius:9px;background:#e7f2fd;color:#145584;font-size:13px;font-weight:700;line-height:1.35;padding:7px 10px;max-width:100%;}
+.v2-status::before {content:"";flex:0 0 15px;width:15px;height:15px;border-radius:50%;border:2px solid currentColor;}
+.v2-status--concluido {background:#e9f6ed;color:#20683a;}
+.v2-status--concluido::before {content:"✓";display:grid;place-items:center;border:0;background:#20683a;color:white;font-size:11px;font-weight:900;}
+.v2-status--pendente {background:#fff2dd;color:#854a0e;}
+.v2-status--pendente::before {content:"!";display:grid;place-items:center;font-size:10px;font-weight:900;}
+#projetos .project-card .project-tap {display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:750;line-height:1.3;}
+#projetos .project-card .project-tap::after {content:"›";font-size:25px;line-height:1;flex:none;}
+#noticias article.card h2>a {text-decoration:none!important;color:inherit;}
+#noticias article.card h2>a:focus-visible,#noticias article.card h2>a:hover {text-decoration:underline!important;}
+#noticias article.card figcaption {font-size:13px!important;line-height:1.45;color:#435d73;}
+body .bottom button .nav-label {font-weight:700;}
+@media(max-width:390px){body .bottom button .nav-label {font-size:10.5px!important;}}
