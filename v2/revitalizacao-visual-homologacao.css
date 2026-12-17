@@ -128,3 +128,61 @@
 #noticias .card h2{font-size:21px;line-height:1.26;}
 #noticias .card img{width:100%;object-fit:cover;}
 @media (min-width:650px) {#solicitar .categories{grid-template-columns:1fr 1fr;}#home .hero{height:405px;}}
+
+/* Acabamento V2 — correções após capturas reais no Android */
+#home .home-grid .tile.tile--teal {
+  background:linear-gradient(140deg,#087eb2 0%,#06658f 100%)!important;
+  color:#fff!important;
+  border-color:#0a7097!important;
+}
+#home .home-grid .tile.tile--orange {
+  background:linear-gradient(140deg,#f19620 0%,#db6a0b 100%)!important;
+  color:#fff!important;
+  border-color:#df871a!important;
+}
+#home .home-grid .tile.tile--teal :is(strong,span),
+#home .home-grid .tile.tile--orange :is(strong,span) {
+  color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.10);
+}
+#home .home-grid .tile.tile--teal .ico,
+#home .home-grid .tile.tile--orange .ico {background:rgba(255,255,255,.19)!important;color:#fff!important;}
+#home .home-grid .tile.tile--white {background:linear-gradient(145deg,#fff,#eaf5ff)!important;color:#17314c!important;}
+#home .home-grid .tile.tile--white :is(strong,span){color:#17314c!important;}
+#home .home-grid .tile.tile--white .tile-copy span{color:#526a82!important;}
+#home .home-grid .tile--info{background:linear-gradient(140deg,#fffaf3,#f3f8ff)!important;}
+#solicitar .categories .cat{display:flex;align-items:center;gap:15px;line-height:1.3;overflow:hidden;}
+#solicitar .categories .cat b{display:inline-flex;flex:0 0 37px;width:37px;min-width:37px;align-items:center;justify-content:center;line-height:1;letter-spacing:0;white-space:nowrap;font-size:21px;}
+#solicitar .categories .cat:last-child b{font-size:16px;letter-spacing:0;}
+#solicitar #usarGpsPrivado,#solicitar #mapaPrivado,#solicitar #semLocalizacao,
+#solicitar #confirmarMapa {
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #bed6ea;min-height:45px;padding:10px 13px;
+  border-radius:13px;background:#eaf4fc;color:#095389;
+  font-size:14px;font-weight:800;line-height:1.3;
+  cursor:pointer;margin:4px 5px 4px 0;box-shadow:0 3px 7px rgba(11,74,124,.06);
+}
+#solicitar #usarGpsPrivado{background:#0b68b4;color:#fff;border-color:#0b68b4;}
+#solicitar #semLocalizacao{background:#f5f8fa;color:#506477;border-color:#dce4ec;}
+#solicitar #confirmarMapa{background:#087b55;color:#fff;border-color:#087b55;}
+#solicitar #usarGpsPrivado:focus-visible,#solicitar #mapaPrivado:focus-visible,
+#solicitar #semLocalizacao:focus-visible,#solicitar #confirmarMapa:focus-visible{
+ outline:3px solid #f1c93b;outline-offset:2px;
+}
+#solicitar #estadoLocal{background:#f0f7fa;border-radius:12px;padding:11px 13px;color:#426278;font-size:13px;line-height:1.45;overflow-wrap:anywhere;}
+#solicitar #mapaEscolha{border-radius:14px;overflow:hidden;border:1px solid #cddfeb;margin:10px 0;}
+#projetos .project-filters{scrollbar-width:none;gap:8px;margin-bottom:8px;align-items:center;}
+#projetos .project-filters::-webkit-scrollbar{display:none;}
+#projetos .project-filter{min-height:43px;padding:10px 15px;font-size:13px;font-weight:750;border:1px solid #d1e1ee;}
+#projetos .project-filter.active{box-shadow:0 5px 12px rgba(4,94,178,.18);}
+#projetos .project-card .project-tap{
+  background:linear-gradient(110deg,#d9edfd,#cbe5fa);
+  color:#07558e;border:1px solid #bddbf2;min-height:46px;
+  border-radius:14px;padding:11px 14px;font-size:14px;
+  font-weight:850;box-shadow:0 4px 11px rgba(10,79,137,.08);
+}
+#projetos .project-card .project-tap:after{font-size:23px;font-weight:900;}
+#projetos .project-card:focus-visible{outline:3px solid #ecbc22;outline-offset:3px;}
+@media(max-width:390px) {
+ #solicitar #usarGpsPrivado,#solicitar #mapaPrivado,#solicitar #semLocalizacao {width:100%;margin-right:0;}
+ #home .home-grid .tile{padding:12px!important;}
+}
