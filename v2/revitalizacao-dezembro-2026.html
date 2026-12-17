@@ -472,7 +472,7 @@ body:has(#enquetes.active.poll-detail) .bottom button b svg{width:25px;height:25
 #enquetes:not(.poll-detail) #pollList .poll-date:not(:empty):before{content:"";width:21px;height:21px;flex:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23438b20%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%203v5M17%203v5M3%2010h18M7%2014h2m3%200h2m3%200h1M7%2017h2m3%200h2%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gradient(#087bce,#062f5c);color:#fff;border-radius:12px;border-bottom:5px solid #61bb1e;padding:5px 2px}
 </style>
-<link rel="stylesheet" href="./revitalizacao-visual-homologacao.css?v=7">
+<link rel="stylesheet" href="./revitalizacao-visual-homologacao.css?v=8">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
 </head>
@@ -640,6 +640,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
     <div class="project-head">
       <div><h2>Transparência do mandato</h2><p>Projetos de lei, sugestivos, pedidos, emendas e ações organizados em um só lugar.</p></div>
     </div>
+    <div class="project-search"><label for="buscaProjetosV2">Pesquisar projetos e ações</label><div class="project-search-field"><span aria-hidden="true">⌕</span><input id="buscaProjetosV2" type="search" autocomplete="off" placeholder="Número, projeto, assunto ou localidade" aria-describedby="ajudaBuscaProjetosV2"></div><small id="ajudaBuscaProjetosV2">A pesquisa considera título, referência, assunto e área.</small></div>
     <div class="project-filters">
       <button class="project-filter active" data-pf="todos">Todos</button>
       <button class="project-filter" data-pf="projeto">Projetos de lei</button>
@@ -797,8 +798,13 @@ function aplicarFiltroProjetos(filtro){
  let total=0;
  for(const card of ordenados){
   const visivel=filtro==='todos'||card.dataset.type.split(' ').includes(filtro);
-  card.style.display=visivel?'block':'none';
-  if(visivel)total++;
+  const busca=(document.getElementById('buscaProjetosV2')?.value||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const registro=Array.isArray(listaProjetosPublicos)?listaProjetosPublicos.find(p=>String(p.id)===card.dataset.projectId):null;
+  const conteudo=[registro?.titulo,registro?.referencia,registro?.resumo,registro?.area,registro?.situacao].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const corresponde=!busca||busca.split(/\s+/).every(palavra=>conteudo.includes(palavra));
+  const exibir=visivel&&corresponde;
+  card.style.display=exibir?'block':'none';
+  if(exibir)total++;
  }
  const resumo=document.getElementById('resumoFiltroProjetos');
  if(resumo){
@@ -809,6 +815,10 @@ function aplicarFiltroProjetos(filtro){
    +(total===0?' · Nenhum registro publicado nesta categoria.':'');
  }
 }
+document.getElementById('buscaProjetosV2')?.addEventListener('input',()=>{
+  const ativo=document.querySelector('.project-filter.active');
+  aplicarFiltroProjetos(ativo?.dataset.pf||'todos');
+});
 document.querySelectorAll(".project-filter").forEach(btn=>{
  btn.addEventListener("click",()=>{
   document.querySelectorAll(".project-filter").forEach(x=>x.classList.remove("active"));
