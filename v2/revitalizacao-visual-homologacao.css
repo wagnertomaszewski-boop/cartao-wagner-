@@ -404,3 +404,90 @@ body .bottom button.active b svg {filter:drop-shadow(0 1px 1px rgba(0,0,0,.16));
 
 #oportunidades{background:linear-gradient(#e5f3fd,#f8fbfe 380px);min-height:calc(100vh - 90px)}
 #oportunidades .wrap{padding:13px 12px 29px}
+
+
+/* Legibilidade V2 — tipografia consistente e melhor contraste para celular.
+   Não muda fluxo de solicitação, autenticação, conteúdo ou votação. */
+:root { --v2-text-readable:#18324e; --v2-text-muted-readable:#435d73; }
+#home, #solicitar, #acompanhar, #projetos, #detalhesProjeto,
+#noticias, #pedidosProvidencias, #pedidosInformacao, #agendaPublica,
+#oportunidades {
+ color:var(--v2-text-readable);
+ font-size:16px;
+ -webkit-text-size-adjust:100%;
+ text-size-adjust:100%;
+}
+#home :is(p,.intro,.tile-copy span),
+#projetos :is(.project-card p,.project-card .project-desc,.project-head p),
+#noticias :is(.card p,.card .description,.card .excerpt),
+#detalhesProjeto :is(p,li),
+#pedidosProvidencias :is(p,li),
+#pedidosInformacao :is(p,li),
+#agendaPublica :is(p,li),
+#oportunidades .v2-jobs p {
+ color:var(--v2-text-muted-readable);
+ font-size:clamp(15px,3.8vw,16px);
+ line-height:1.58;
+ letter-spacing:.002em;
+}
+#home .intro {font-size:16px;line-height:1.53;}
+#home .home-grid .tile strong {font-size:17px;line-height:1.28;font-weight:800;}
+#home .home-grid .tile-copy span {font-size:14px;line-height:1.38;}
+#home .home-grid .tile--blue .tile-copy span,
+#home .home-grid .tile--green .tile-copy span,
+#home .home-grid .tile--teal .tile-copy span,
+#home .home-grid .tile--orange .tile-copy span {color:#fff!important;}
+#projetos .project-card h2,
+#projetos .project-card h3,
+#noticias .card h2,
+#noticias .card h3,
+#detalhesProjeto h2 {
+ color:#133252;
+ font-size:clamp(20px,5vw,23px);
+ line-height:1.3;
+ letter-spacing:-.015em;
+ font-weight:800;
+}
+#projetos .project-card :is(.project-meta,.project-status,small,span),
+#noticias .card :is(.meta,.date,small),
+#solicitar .card :is(.help,.hint,small),
+#acompanhar .card :is(.help,.hint,small) {
+ line-height:1.5;
+}
+#projetos .project-card .project-meta,
+#projetos .project-card .project-status,
+#noticias .card .meta,
+#noticias .card .date {
+ color:#435c71;
+ font-size:14px;
+}
+#projetos .project-card .project-tap {font-size:15px;line-height:1.35;}
+#noticias .card a:not(.tag) {text-underline-offset:3px;}
+#noticias .card p {line-height:1.6;}
+#solicitar .card label, #acompanhar .card label,
+#solicitar .section-title,#acompanhar .section-title {
+ color:#17344f;font-weight:750;line-height:1.4;
+}
+#solicitar :is(input,textarea,select),
+#acompanhar :is(input,textarea,select) {
+ font-size:16px;
+ line-height:1.45;
+}
+#solicitar :is(input,textarea)::placeholder,
+#acompanhar :is(input,textarea)::placeholder {
+ color:#63788a;opacity:1;
+}
+#solicitar .categories .cat {font-size:16px;line-height:1.35;}
+#projetos .project-search input {font-size:16px;}
+#projetos .project-search small {color:#526a7e;font-size:13px;}
+#oportunidades .v2-jobs-note {font-size:14px!important;line-height:1.55!important;color:#304d66!important;}
+#oportunidades .v2-jobs .card h2 {font-size:22px;}
+.v2-rotator-slide p {font-size:14px;line-height:1.55;}
+.v2-rotator-slide h2 {font-size:21px;line-height:1.25;}
+.v2-job-entry small {font-size:13px;line-height:1.4;color:#395d73;}
+body .bottom button .nav-label {font-size:12px!important;letter-spacing:0!important;line-height:1.2!important;}
+@media (max-width:390px) {
+ body .bottom button .nav-label {font-size:10.5px!important;}
+ #projetos .project-card h2,#projetos .project-card h3,#noticias .card h2,#noticias .card h3 {font-size:20px;}
+ #solicitar .categories .cat{font-size:15.5px;}
+}
