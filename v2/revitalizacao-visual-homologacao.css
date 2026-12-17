@@ -354,3 +354,13 @@ body .bottom button.active b svg {filter:drop-shadow(0 1px 1px rgba(0,0,0,.16));
  body .bottom {gap:2px!important;padding-left:3px!important;padding-right:3px!important;}
  body .bottom button .nav-label {font-size:10px!important;}
 }
+
+/* Busca pública de projetos: acessível e combinável com filtros */
+#projetos .project-search{margin:16px 0 16px;display:grid;gap:7px;}
+#projetos .project-search label{font-size:14px;color:#123b5d;font-weight:800;}
+#projetos .project-search-field{display:flex;align-items:center;gap:9px;background:#f9fcff;border:1.5px solid #bed7e9;border-radius:15px;padding:2px 13px;min-height:51px;}
+#projetos .project-search-field:focus-within{outline:3px solid rgba(18,110,195,.13);border-color:#1375c5;}
+#projetos .project-search-field span{font-size:27px;color:#136fb4;line-height:1;}
+#projetos .project-search input{flex:1;min-width:0;width:100%;min-height:46px;padding:9px 0;background:transparent;border:0;outline:0;color:#123754;font-size:14px;}
+#projetos .project-search input::placeholder{color:#697d8e;opacity:1;}
+#projetos .project-search small{font-size:12px;color:#667c8e;line-height:1.4;}
