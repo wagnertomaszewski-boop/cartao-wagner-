@@ -507,17 +507,6 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
     <h2 id="enquete-destaque-titulo" style="margin:0 0 11px;font-size:clamp(18px,4.3vw,23px);line-height:1.2;color:#fff">Participe da enquete</h2>
     <button id="enquete-destaque-botao" type="button" class="poll-action" style="background:#fff;color:#075c4e;font-size:15px;font-weight:900;min-height:42px;padding:10px 13px;border:1px solid #ffde54" onclick="go('enquetes')">PARTICIPAR AGORA →</button>
   </section>
-  <section class="v2-rotator" aria-label="Destaques do mandato" aria-roledescription="carrossel">
-    <div class="v2-rotator-head"><strong>Em destaque</strong><span>Informações úteis para você</span></div>
-    <div class="v2-rotator-stage" aria-live="off">
-      <article class="v2-rotator-slide is-active" data-slide="0"><span class="v2-rotator-tag">TRANSPARÊNCIA</span><h2>Projetos e ações do mandato</h2><p>Consulte os projetos, pedidos, resultados e atividades divulgados à comunidade.</p><button type="button" onclick="go('projetos')">Ver projetos e ações ↗</button></article>
-      <article class="v2-rotator-slide" data-slide="1" hidden><span class="v2-rotator-tag">COMUNIDADE</span><h2>Oportunidades de emprego</h2><p>Um espaço para divulgar vagas de Cristal e região, com informações verificadas.</p><button type="button" onclick="go('oportunidades')">Conhecer a central ↗</button></article>
-      <article class="v2-rotator-slide" data-slide="2" hidden><span class="v2-rotator-tag">INFORMAÇÃO</span><h2>Notícias e prestação de contas</h2><p>Fique por dentro das iniciativas e acompanhe as informações públicas do mandato.</p><button type="button" onclick="go('noticias')">Ler notícias ↗</button></article>
-      <article class="v2-rotator-slide" data-slide="3" hidden><span class="v2-rotator-tag">PARTICIPAÇÃO</span><h2>Sua opinião é importante</h2><p>Acompanhe resultados das enquetes e participe quando houver consultas abertas.</p><button type="button" onclick="go('enquetes')">Abrir enquetes ↗</button></article>
-    </div>
-    <div class="v2-rotator-controls"><button type="button" id="rotatorAnterior" aria-label="Destaque anterior">‹</button><div id="rotatorIndicadores" class="v2-rotator-dots" aria-label="Selecionar destaque"><button class="active" aria-label="Destaque 1 de 4" aria-current="true" data-slide="0"></button><button aria-label="Destaque 2 de 4" data-slide="1"></button><button aria-label="Destaque 3 de 4" data-slide="2"></button><button aria-label="Destaque 4 de 4" data-slide="3"></button></div><button type="button" id="rotatorProximo" aria-label="Próximo destaque">›</button><button type="button" id="rotatorPausar" aria-pressed="false">Pausar</button></div>
-  </section>
-  <button class="v2-job-entry" type="button" onclick="go('oportunidades')"><span class="v2-job-icon" aria-hidden="true">💼</span><span><strong>Oportunidades de emprego</strong><small>Vagas, estágios e oportunidades na região</small></span><span aria-hidden="true">›</span></button>
   <div class="grid home-grid">
     <button type="button" class="tile tile--blue tile--feature" onclick="go('solicitar')">
       <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9"/><path d="M8 3h8a2 2 0 0 1 2 2v5"/><path d="M7 8h7M7 12h5"/><path d="m14 17 5.8-5.8a1.6 1.6 0 0 1 2.2 2.2L16.2 19l-3.2 1z"/></svg></div>
@@ -544,6 +533,17 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
       <div class="tile-copy"><strong>Pedidos de Informação</strong><span>Fiscalização e esclarecimentos solicitados.</span></div>
     </button>
   </div>
+  <section class="v2-rotator" aria-label="Destaques do mandato" aria-roledescription="carrossel">
+    <div class="v2-rotator-head"><strong>Em destaque</strong><span>Informações úteis para você</span></div>
+    <div class="v2-rotator-stage" aria-live="off">
+      <article class="v2-rotator-slide is-active" data-slide="0"><span class="v2-rotator-tag">TRANSPARÊNCIA</span><h2>Projetos e ações do mandato</h2><p>Consulte os projetos, pedidos, resultados e atividades divulgados à comunidade.</p><button type="button" onclick="go('projetos')">Ver projetos e ações ↗</button></article>
+      <article class="v2-rotator-slide" data-slide="1" hidden><span class="v2-rotator-tag">COMUNIDADE</span><h2>Oportunidades de emprego</h2><p>Um espaço para divulgar vagas de Cristal e região, com informações verificadas.</p><button type="button" onclick="go('oportunidades')">Conhecer a central ↗</button></article>
+      <article class="v2-rotator-slide" data-slide="2" hidden><span class="v2-rotator-tag">INFORMAÇÃO</span><h2>Notícias e prestação de contas</h2><p>Fique por dentro das iniciativas e acompanhe as informações públicas do mandato.</p><button type="button" onclick="go('noticias')">Ler notícias ↗</button></article>
+      <article class="v2-rotator-slide" data-slide="3" hidden><span class="v2-rotator-tag">PARTICIPAÇÃO</span><h2>Sua opinião é importante</h2><p>Acompanhe resultados das enquetes e participe quando houver consultas abertas.</p><button type="button" onclick="go('enquetes')">Abrir enquetes ↗</button></article>
+    </div>
+    <div class="v2-rotator-controls"><button type="button" id="rotatorAnterior" aria-label="Destaque anterior">‹</button><div id="rotatorIndicadores" class="v2-rotator-dots" aria-label="Selecionar destaque"><button class="active" aria-label="Destaque 1 de 4" aria-current="true" data-slide="0"></button><button aria-label="Destaque 2 de 4" data-slide="1"></button><button aria-label="Destaque 3 de 4" data-slide="2"></button><button aria-label="Destaque 4 de 4" data-slide="3"></button></div><button type="button" id="rotatorProximo" aria-label="Próximo destaque">›</button><button type="button" id="rotatorPausar" aria-pressed="false">Pausar</button></div>
+  </section>
+  <button class="v2-job-entry" type="button" onclick="go('oportunidades')"><span class="v2-job-icon" aria-hidden="true">💼</span><span><strong>Oportunidades de emprego</strong><small>Vagas, estágios e oportunidades na região</small></span><span aria-hidden="true">›</span></button>
   <button type="button" class="agenda-feature" onclick="go('agendaPublica')">
     <span class="agenda-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2M12 14h2M17 14h.01M7 18h2M12 18h2"/></svg></span>
     <span class="agenda-feature-body"><strong>Agenda Pública do Mandato</strong><small>Sessões, reuniões e eventos para a comunidade.</small></span>
