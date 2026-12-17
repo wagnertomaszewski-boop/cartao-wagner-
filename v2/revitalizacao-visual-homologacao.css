@@ -491,3 +491,37 @@ body .bottom button .nav-label {font-size:12px!important;letter-spacing:0!import
  #projetos .project-card h2,#projetos .project-card h3,#noticias .card h2,#noticias .card h3 {font-size:20px;}
  #solicitar .categories .cat{font-size:15.5px;}
 }
+
+/* Refinamento final da leitura: preservar contraste sobre fundos escuros,
+   identidade dos cabeçalhos, estados dos botões e fluxos existentes. */
+:root { --muted:#465e73; }
+#home .hero-copy p { color:#fff; font-size:17px; line-height:1.28; text-shadow:0 1px 3px #12304a; }
+#home .v2-rotator-slide p { color:#f3faff; font-size:15px; line-height:1.5; }
+#home .home-grid .tile.tile--white .tile-copy span { color:#3e586e!important; }
+#home .home-grid .tile .tile-copy strong { line-height:1.25; }
+#home .agenda-feature-body small { color:#fff; font-size:13px; line-height:1.45; }
+
+#solicitar .muted,#acompanhar .muted,#detalhesProjeto .muted {
+ color:#405970; font-size:14px; line-height:1.5;
+}
+#detalhesProjeto .detail-sec p { color:#324c63; font-size:16px; line-height:1.6; }
+#detalhesProjeto .detail-meta,#detalhesProjeto .detail-step small,#detalhesProjeto .detail-step span {
+ color:#435d73; font-size:13px; line-height:1.5;
+}
+#projetos .project-card p,#noticias article.card p { color:#334c63; }
+#noticias article.card figcaption {color:#435d73; line-height:1.5;}
+#enquetes:not(.poll-detail) .poll-card .poll-intro,
+#enquetes:not(.poll-detail) .wrap>.poll-card:first-child .poll-intro {
+ color:#304b61; font-size:15px; line-height:1.5;
+}
+#enquetes:not(.poll-detail) .poll-card .poll-small,
+#enquetes:not(.poll-detail) .wrap>.poll-card:first-child .poll-small {
+ color:#435d73; font-size:13px; line-height:1.45;
+}
+#enquetes .poll-focus .poll-intro { color:#17344f; font-size:15px; line-height:1.45; }
+#enquetes .poll-focus .poll-choice { font-size:15px; line-height:1.35; font-weight:700; }
+#enquetes .poll-focus .poll-privacy { color:#17344f; font-size:12px; line-height:1.4; }
+#enquetes .poll-privacy-note { color:#345068; font-size:11px; line-height:1.4; }
+body .bottom button:not(.active) .nav-label { color:#40576d; font-weight:700; }
+body .bottom button.active .nav-label,
+body:has(#enquetes.active) #nav-enquetes .nav-label { color:#fff!important; }
