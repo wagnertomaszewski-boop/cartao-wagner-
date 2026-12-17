@@ -630,3 +630,33 @@ body .bottom button:not(.active) .nav-label{color:#304b63;}
 #noticias article.card > a{min-height:48px;font-size:15px;}
 #enquetes:not(.poll-detail) .poll-card .poll-intro,#enquetes:not(.poll-detail) .wrap>.poll-card:first-child .poll-intro{font-size:16px!important;line-height:1.55!important;color:#263f56;}
 #enquetes:not(.poll-detail) .poll-card .poll-small,#enquetes:not(.poll-detail) .wrap>.poll-card:first-child .poll-small{font-size:14px!important;line-height:1.5!important;color:#36516a;}
+
+/* V14 — cores vivas no topo dos cartões, contraste na área de leitura e altura compacta. */
+#home .home-grid .tile.tile--blue{
+ background:linear-gradient(180deg,#168cf5 0%,#1177d5 19%,#0966b7 32%,#07539d 100%)!important;
+ border-color:#0f73cb!important;
+}
+#home .home-grid .tile.tile--green{
+ background:linear-gradient(180deg,#12bd6a 0%,#0a9b54 19%,#087b47 32%,#047144 100%)!important;
+ border-color:#159b60!important;
+}
+#home .home-grid .tile.tile--teal{
+ background:linear-gradient(180deg,#19b4d3 0%,#0a91b9 19%,#08718f 32%,#065b83 100%)!important;
+ border-color:#0a88a8!important;
+}
+#home .home-grid .tile.tile--orange{
+ background:linear-gradient(180deg,#ffae26 0%,#f18712 16%,#c05200 30%,#ad4700 100%)!important;
+ border-color:#e68b15!important;
+}
+#home .home-grid .tile.tile--orange .ico{background:rgba(128,59,0,.32)!important;color:white!important;}
+#home .home-grid .tile:is(.tile--blue,.tile--green,.tile--teal,.tile--orange)::before{opacity:.45;}
+#home .home-grid .tile:is(.tile--blue,.tile--green,.tile--teal,.tile--orange) .tile-copy{ text-shadow:0 1px 1px rgba(0,0,0,.16);}
+@media(max-width:579px){
+ #home .home-grid{gap:10px;}
+ #home .home-grid .tile{min-height:148px!important;padding:11px 11px 13px!important;border-radius:20px!important;}
+ #home .home-grid .tile .ico{width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:13px;}
+ #home .home-grid .tile .ico svg{width:27px;height:27px;}
+ #home .home-grid .tile .tile-copy strong{margin:8px 0 5px!important;font-size:17px;line-height:1.22;}
+ #home .home-grid .tile .tile-copy span{font-size:15px;line-height:1.38;padding-right:10px;}
+ #home .home-grid .tile::after{right:10px;bottom:5px;font-size:26px;line-height:1;}
+}
