@@ -660,3 +660,33 @@ body .bottom button:not(.active) .nav-label{color:#304b63;}
  #home .home-grid .tile .tile-copy span{font-size:15px;line-height:1.38;padding-right:10px;}
  #home .home-grid .tile::after{right:10px;bottom:5px;font-size:26px;line-height:1;}
 }
+
+/* V15 — degradês sem faixas, com luz suave no topo e ícones da identidade original. */
+#home .home-grid .tile.tile--blue{
+ background:radial-gradient(ellipse at 88% -22%,#2197fb 0%,transparent 72%),linear-gradient(145deg,#1275d0 0%,#0863bb 55%,#0754a4 100%)!important;
+ border-color:#1977d0!important;
+}
+#home .home-grid .tile.tile--green{
+ background:radial-gradient(ellipse at 88% -22%,#1bd377 0%,transparent 72%),linear-gradient(145deg,#09864c 0%,#087b44 55%,#08713e 100%)!important;
+ border-color:#12a45d!important;
+}
+#home .home-grid .tile.tile--teal{
+ background:radial-gradient(ellipse at 88% -22%,#21c0df 0%,transparent 72%),linear-gradient(145deg,#0a84ad 0%,#08779e 55%,#08678b 100%)!important;
+ border-color:#139ab9!important;
+}
+#home .home-grid .tile.tile--orange{
+ background:radial-gradient(ellipse at 88% -22%,#ffbc35 0%,rgba(255,162,27,.6) 25%,transparent 75%),linear-gradient(145deg,#c96806 0%,#bd5302 55%,#af4900 100%)!important;
+ border-color:#e58a10!important;
+}
+#home .home-grid .tile:is(.tile--blue,.tile--green,.tile--teal,.tile--orange)::before{opacity:.33;}
+#home .home-grid .tile:is(.tile--blue,.tile--green,.tile--teal,.tile--orange) .ico{background:rgba(255,255,255,.19)!important;color:#fff!important;}
+#home .home-grid .tile:is(.tile--blue,.tile--green,.tile--teal,.tile--orange) .tile-copy{ text-shadow:0 1px 2px rgba(0,0,0,.28);}
+@media(max-width:579px){
+ #home .home-grid .tile{padding:11px 11px 15px!important;}
+ #home .home-grid .tile .ico{width:50px!important;height:50px!important;flex:0 0 50px!important;border-radius:15px;}
+ #home .home-grid .tile .ico svg{width:30px;height:30px;}
+ #home .home-grid .tile .tile-copy strong{margin:9px 0 5px!important;font-size:17px;line-height:1.22;}
+ #home .home-grid .tile .tile-copy span{font-size:15px;line-height:1.38;padding-right:0;}
+ #home .home-grid .tile .tile-copy span::after{content:"";display:inline-block;width:15px;height:1px;}
+ #home .home-grid .tile::after{right:10px;bottom:6px;font-size:26px;line-height:1;}
+}
