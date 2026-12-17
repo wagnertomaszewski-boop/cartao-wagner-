@@ -297,3 +297,60 @@ body .bottom button:focus-visible {outline:3px solid #efc43a;outline-offset:2px;
 #projetos .project-filter {min-height:45px;}
 #solicitar .cat {min-height:60px;}
 #noticias .card {overflow-wrap:anywhere;}
+
+/* Acabamento dezembro: título realmente centralizado e menu mais refinado */
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top {
+  padding-bottom:12px!important;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top h1 {
+  width:100%;box-sizing:border-box;margin:0!important;
+  padding:4px 80px 0!important;min-height:49px;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center!important;line-height:1.18;
+  font-size:clamp(17px,4.9vw,23px)!important;
+  letter-spacing:-.025em;white-space:normal;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top .brand {
+  bottom:18px!important;left:15px!important;
+}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top .brand .back {
+  font-size:13px;min-height:30px;
+}
+body .bottom {
+  gap:5px!important;
+  background:linear-gradient(180deg,#fff,#f7fbff)!important;
+  border-top:1px solid #cee0ef!important;
+  box-shadow:0 -6px 24px rgba(9,66,120,.105)!important;
+  padding:7px 7px calc(10px + env(safe-area-inset-bottom))!important;
+}
+body .bottom button {
+  border-radius:15px!important;min-height:65px!important;
+  gap:4px!important;padding:7px 2px 6px!important;
+  color:#5d7286!important;
+  font-weight:600!important;transition:background .15s ease,transform .15s ease;
+}
+body .bottom button b {
+  height:29px!important;flex-basis:29px!important;width:34px!important;
+}
+body .bottom button b svg {width:26px!important;height:26px!important;stroke-width:2.05;}
+body .bottom button .nav-label {
+  display:flex!important;align-items:center;justify-content:center;
+  min-height:15px;line-height:1.12!important;
+  font-size:11.5px!important;letter-spacing:-.025em;
+}
+body .bottom button.active,
+body:has(#enquetes.active.poll-detail) #nav-enquetes,
+body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes {
+  color:#fff!important;
+  background:linear-gradient(145deg,#1591e1 0%,#0767ab 48%,#063c73 100%)!important;
+  border-bottom:4px solid #71c829!important;
+  min-height:65px!important;
+  box-shadow:0 4px 13px rgba(6,82,157,.23)!important;
+}
+body .bottom button.active .nav-label {font-weight:800!important;}
+body .bottom button.active b svg {filter:drop-shadow(0 1px 1px rgba(0,0,0,.16));}
+@media(max-width:390px){
+ :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top h1 {padding-left:72px!important;padding-right:72px!important;font-size:17px!important;}
+ body .bottom {gap:2px!important;padding-left:3px!important;padding-right:3px!important;}
+ body .bottom button .nav-label {font-size:10px!important;}
+}
