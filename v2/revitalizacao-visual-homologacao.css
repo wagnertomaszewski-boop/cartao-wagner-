@@ -189,60 +189,60 @@
 
 
 /* Identidade única: páginas internas seguem o cabeçalho validado nas Enquetes */
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top {
  background:linear-gradient(120deg,#06315f,#075ba1)!important;
  padding:12px 15px 15px!important;
  border-radius:0 0 20px 20px!important;
  position:relative;overflow:hidden;isolation:isolate;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top:after{
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top:after{
  content:""!important;position:absolute;right:-48px;top:0;left:auto;bottom:auto;width:180px;height:85px;
  border:0!important;border-bottom:13px solid #76c922!important;box-shadow:0 7px 0 #f5dc20;
  border-radius:0 0 90% 70%;transform:rotate(-36deg);transform-origin:right bottom;pointer-events:none;z-index:0;
  background:transparent!important;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top .brand {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top .brand {
  position:absolute;left:15px;bottom:13px;z-index:2;display:block;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top .brand .back {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top .brand .back {
  display:inline-flex;align-items:center;padding:7px 0;background:transparent;border:0;
  color:white;font-size:14px;min-height:36px;cursor:pointer;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-section-identity {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) .v2-section-identity {
  position:relative;z-index:1;display:flex;align-items:center;gap:10px;
  padding:0 0 10px;margin:0 0 8px;border-bottom:1px solid #36a2d9;min-height:76px;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-section-identity img {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) .v2-section-identity img {
  width:57px;height:57px;object-fit:contain;flex:0 0 57px;border-radius:13px;border:1px solid #fff;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy{
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) .v2-identity-copy{
  display:flex;flex-direction:column;min-width:0;border-left:3px solid #77c82b;padding-left:10px;color:#fff;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy strong{
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) .v2-identity-copy strong{
  font-size:clamp(17px,5vw,27px);line-height:1.12;font-weight:800;color:#fff;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy span{
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) .v2-identity-copy span{
  font-size:8px;letter-spacing:.22em;margin:5px 0 10px;color:#fff;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy small{
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) .v2-identity-copy small{
  font-size:clamp(10px,3vw,15px);color:#fff;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top h1{
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top h1{
  margin:0;min-height:42px;padding:3px 0 0 76px;
  display:flex;align-items:center;justify-content:center;text-align:center;
  font-size:clamp(18px,5.1vw,23px)!important;line-height:1.2;font-weight:800;
  color:white;position:relative;z-index:1;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top > p {display:none;}
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .wrap {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top > p {display:none;}
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .wrap {
  background:linear-gradient(#e8f4ff,#f5f9fd 340px);padding-top:12px;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .wrap > .card:first-child {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .wrap > .card:first-child {
  box-shadow:0 4px 16px rgba(18,60,96,.085);
 }
 @media(max-width:365px){
- :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-section-identity img {width:46px;height:46px;flex-basis:46px;}
- :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) .v2-identity-copy strong{font-size:17px;}
+ :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) .v2-section-identity img {width:46px;height:46px;flex-basis:46px;}
+ :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) .v2-identity-copy strong{font-size:17px;}
 }
 
 /* Menu inferior V2: uma única identidade ativa para TODAS as abas */
@@ -299,10 +299,10 @@ body .bottom button:focus-visible {outline:3px solid #efc43a;outline-offset:2px;
 #noticias .card {overflow-wrap:anywhere;}
 
 /* Acabamento dezembro: título realmente centralizado e menu mais refinado */
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top {
   padding-bottom:12px!important;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top h1 {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top h1 {
   width:100%;box-sizing:border-box;margin:0!important;
   padding:4px 80px 0!important;min-height:49px;
   display:flex;align-items:center;justify-content:center;
@@ -310,10 +310,10 @@ body .bottom button:focus-visible {outline:3px solid #efc43a;outline-offset:2px;
   font-size:clamp(17px,4.9vw,23px)!important;
   letter-spacing:-.025em;white-space:normal;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top .brand {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top .brand {
   bottom:18px!important;left:15px!important;
 }
-:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top .brand .back {
+:is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top .brand .back {
   font-size:13px;min-height:30px;
 }
 body .bottom {
@@ -350,7 +350,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes {
 body .bottom button.active .nav-label {font-weight:800!important;}
 body .bottom button.active b svg {filter:drop-shadow(0 1px 1px rgba(0,0,0,.16));}
 @media(max-width:390px){
- :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica) > .top h1 {padding-left:72px!important;padding-right:72px!important;font-size:17px!important;}
+ :is(#solicitar,#acompanhar,#projetos,#detalhesProjeto,#noticias,#pedidosProvidencias,#pedidosInformacao,#agendaPublica,#oportunidades) > .top h1 {padding-left:72px!important;padding-right:72px!important;font-size:17px!important;}
  body .bottom {gap:2px!important;padding-left:3px!important;padding-right:3px!important;}
  body .bottom button .nav-label {font-size:10px!important;}
 }
@@ -401,3 +401,6 @@ body .bottom button.active b svg {filter:drop-shadow(0 1px 1px rgba(0,0,0,.16));
 #oportunidades .v2-job-email{display:block;background:linear-gradient(115deg,#0e74c4,#06538c);color:#fff;font-weight:850;text-align:center;padding:14px 12px;border-radius:13px;text-decoration:none}
 #oportunidades .v2-job-email:focus-visible,.v2-rotator button:focus-visible,.v2-job-entry:focus-visible{outline:3px solid #efc638;outline-offset:3px}
 @media(max-width:390px){.v2-rotator-head span{font-size:10px}.v2-rotator-slide{min-height:192px}}
+
+#oportunidades{background:linear-gradient(#e5f3fd,#f8fbfe 380px);min-height:calc(100vh - 90px)}
+#oportunidades .wrap{padding:13px 12px 29px}
