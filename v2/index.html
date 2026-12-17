@@ -472,7 +472,7 @@ body:has(#enquetes.active.poll-detail) .bottom button b svg{width:25px;height:25
 #enquetes:not(.poll-detail) #pollList .poll-date:not(:empty):before{content:"";width:21px;height:21px;flex:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23438b20%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%203v5M17%203v5M3%2010h18M7%2014h2m3%200h2m3%200h1M7%2017h2m3%200h2%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gradient(#087bce,#062f5c);color:#fff;border-radius:12px;border-bottom:5px solid #61bb1e;padding:5px 2px}
 </style>
-<link rel="stylesheet" href="./revitalizacao-visual-homologacao.css?v=8">
+<link rel="stylesheet" href="./revitalizacao-visual-homologacao.css?v=9">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="./seguranca/botoes.css?v=1">
 </head>
@@ -507,6 +507,17 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
     <h2 id="enquete-destaque-titulo" style="margin:0 0 11px;font-size:clamp(18px,4.3vw,23px);line-height:1.2;color:#fff">Participe da enquete</h2>
     <button id="enquete-destaque-botao" type="button" class="poll-action" style="background:#fff;color:#075c4e;font-size:15px;font-weight:900;min-height:42px;padding:10px 13px;border:1px solid #ffde54" onclick="go('enquetes')">PARTICIPAR AGORA →</button>
   </section>
+  <section class="v2-rotator" aria-label="Destaques do mandato" aria-roledescription="carrossel">
+    <div class="v2-rotator-head"><strong>Em destaque</strong><span>Informações úteis para você</span></div>
+    <div class="v2-rotator-stage" aria-live="off">
+      <article class="v2-rotator-slide is-active" data-slide="0"><span class="v2-rotator-tag">TRANSPARÊNCIA</span><h2>Projetos e ações do mandato</h2><p>Consulte os projetos, pedidos, resultados e atividades divulgados à comunidade.</p><button type="button" onclick="go('projetos')">Ver projetos e ações ↗</button></article>
+      <article class="v2-rotator-slide" data-slide="1" hidden><span class="v2-rotator-tag">COMUNIDADE</span><h2>Oportunidades de emprego</h2><p>Um espaço para divulgar vagas de Cristal e região, com informações verificadas.</p><button type="button" onclick="go('oportunidades')">Conhecer a central ↗</button></article>
+      <article class="v2-rotator-slide" data-slide="2" hidden><span class="v2-rotator-tag">INFORMAÇÃO</span><h2>Notícias e prestação de contas</h2><p>Fique por dentro das iniciativas e acompanhe as informações públicas do mandato.</p><button type="button" onclick="go('noticias')">Ler notícias ↗</button></article>
+      <article class="v2-rotator-slide" data-slide="3" hidden><span class="v2-rotator-tag">PARTICIPAÇÃO</span><h2>Sua opinião é importante</h2><p>Acompanhe resultados das enquetes e participe quando houver consultas abertas.</p><button type="button" onclick="go('enquetes')">Abrir enquetes ↗</button></article>
+    </div>
+    <div class="v2-rotator-controls"><button type="button" id="rotatorAnterior" aria-label="Destaque anterior">‹</button><div id="rotatorIndicadores" class="v2-rotator-dots" aria-label="Selecionar destaque"><button class="active" aria-label="Destaque 1 de 4" aria-current="true" data-slide="0"></button><button aria-label="Destaque 2 de 4" data-slide="1"></button><button aria-label="Destaque 3 de 4" data-slide="2"></button><button aria-label="Destaque 4 de 4" data-slide="3"></button></div><button type="button" id="rotatorProximo" aria-label="Próximo destaque">›</button><button type="button" id="rotatorPausar" aria-pressed="false">Pausar</button></div>
+  </section>
+  <button class="v2-job-entry" type="button" onclick="go('oportunidades')"><span class="v2-job-icon" aria-hidden="true">💼</span><span><strong>Oportunidades de emprego</strong><small>Vagas, estágios e oportunidades na região</small></span><span aria-hidden="true">›</span></button>
   <div class="grid home-grid">
     <button type="button" class="tile tile--blue tile--feature" onclick="go('solicitar')">
       <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9"/><path d="M8 3h8a2 2 0 0 1 2 2v5"/><path d="M7 8h7M7 12h5"/><path d="m14 17 5.8-5.8a1.6 1.6 0 0 1 2.2 2.2L16.2 19l-3.2 1z"/></svg></div>
@@ -550,6 +561,16 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
   </section>
 </main></section>
 
+
+<section id="oportunidades" class="page">
+  <header class="top"><div class="brand"><button class="back" type="button" onclick="go('home')">‹ Voltar</button></div><div class="v2-section-identity"><img src="./icon-v2-192.png" alt="" width="57" height="57"><div class="v2-identity-copy"><strong>Mandato em Ação</strong><span>APLICATIVO DO MANDATO</span><small>Vereador Wagner Tomaszewski</small></div></div><h1>Oportunidades de emprego</h1><p>Vagas e oportunidades de Cristal e região.</p></header>
+  <main class="wrap v2-jobs">
+    <div class="card"><span class="v2-jobs-badge">CENTRAL DE OPORTUNIDADES</span><h2>Seu próximo passo profissional</h2><p>Espaço gratuito para divulgar vagas de emprego, atividades temporárias, estágios e oportunidades de jovem aprendiz em Cristal e região.</p>
+    <p class="v2-jobs-note">As oportunidades serão publicadas após conferência das informações e retiradas quando expirarem. Não cobramos pela divulgação e não recebemos currículos pelo aplicativo.</p></div>
+    <div class="card"><h2>Vagas divulgadas</h2><div id="v2-lista-vagas" class="v2-jobs-empty"><strong>Nenhuma vaga publicada nesta prévia.</strong><p>Estamos preparando a central. Os anúncios aparecerão aqui somente depois de conferidos e aprovados.</p></div></div>
+    <div class="card"><h2>Quer divulgar uma vaga?</h2><p>Empresas e empregadores poderão encaminhar os dados para avaliação: nome da empresa, cargo, município, requisitos, prazo de inscrição e contato para candidatura.</p><a class="v2-job-email" href="mailto:Wagner.tomaszewski@gmail.com?subject=Divulga%C3%A7%C3%A3o%20de%20vaga%20-%20Mandato%20em%20A%C3%A7%C3%A3o&body=Empresa%3A%0ACargo%3A%0AMunic%C3%ADpio%3A%0ARequisitos%3A%0APrazo%20para%20candidatura%3A%0AContato%20para%20curr%C3%ADculos%3A">Enviar dados da vaga por e-mail ↗</a><p class="v2-jobs-note">As candidaturas serão feitas diretamente com o empregador. Não existe vínculo com seleção política, apoio ou contrapartida.</p></div>
+  </main>
+</section>
 
 <section id="enquetes" class="page">
 <header class="top"><div class="brand"><button type="button" class="back" onclick="go('home')">‹ Voltar</button><strong>WT · MANDATO EM AÇÃO</strong></div>
@@ -750,7 +771,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
 </div>
 <script>
 const SUPABASE_URL='https://pmmsdjozyyxkbuqlkfpb.supabase.co',SUPABASE_KEY='sb_publishable_DA687gC36Y6UO3up6G8ZDA_OeLoqZk_';
-function go(id,enqueteId){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));let n=document.getElementById('nav-'+(id==='detalhesProjeto'?'projetos':id==='agendaPublica'?'home':id==='acompanhar'?'solicitar':id));if(n)n.classList.add('active');window.scrollTo(0,0);if(id==='projetos')carregarProjetosPublicos();if(id==='enquetes')carregarEnquetesPublicas(enqueteId);if(id==='agendaPublica')carregarAgendaPublicaV2()}
+function go(id,enqueteId){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));let n=document.getElementById('nav-'+(id==='detalhesProjeto'?'projetos':id==='oportunidades'?'home':id==='agendaPublica'?'home':id==='acompanhar'?'solicitar':id));if(n)n.classList.add('active');window.scrollTo(0,0);if(id==='projetos')carregarProjetosPublicos();if(id==='enquetes')carregarEnquetesPublicas(enqueteId);if(id==='agendaPublica')carregarAgendaPublicaV2()}
 
 function escAgendaV2(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function carregarAgendaPublicaV2(){
@@ -1232,4 +1253,25 @@ document.addEventListener('DOMContentLoaded',renderPedidosMandatoV2);
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script>document.getElementById('formSolicitacao').addEventListener('submit',e=>e.preventDefault());for(const id of ['botaoEnviar','consultar'])document.getElementById(id).disabled=true;document.getElementById('mensagem').textContent='Carregando acesso seguro. Se não carregar, tente novamente mais tarde.';document.getElementById('mensagem').style.display='block';</script><script>if(["#acompanhar","#recuperacaoV2"].includes(location.hash))go("acompanhar");</script><script type="module" src="./seguranca/tela-privada.mjs?v=selecao-anexos-1"></script>
+<script>
+// Carrossel informativo em homologação: sem consultas externas ou publicação de vagas.
+(function(){
+ const slides=Array.from(document.querySelectorAll('.v2-rotator-slide'));
+ const dots=Array.from(document.querySelectorAll('#rotatorIndicadores button'));
+ const prev=document.getElementById('rotatorAnterior'),next=document.getElementById('rotatorProximo'),pause=document.getElementById('rotatorPausar');
+ if(!slides.length||!prev||!next||!pause)return;
+ let idx=0,paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null;
+ const shell=document.querySelector('.v2-rotator');
+ function select(n){idx=(n+slides.length)%slides.length;slides.forEach((el,i)=>{el.hidden=i!==idx;el.classList.toggle('is-active',i===idx)});dots.forEach((d,i)=>{d.classList.toggle('active',i===idx);if(i===idx)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});}
+ function stop(){if(timer){window.clearInterval(timer);timer=null;}}
+ function start(){stop();if(!paused&&!document.hidden)timer=window.setInterval(()=>{if(document.getElementById('home')?.classList.contains('active'))select(idx+1)},6000);}
+ prev.addEventListener('click',()=>{select(idx-1);start()});next.addEventListener('click',()=>{select(idx+1);start()});dots.forEach((d,i)=>d.addEventListener('click',()=>{select(i);start()}));
+ pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'Retomar':'Pausar';pause.setAttribute('aria-pressed',String(paused));start()});
+ if(paused){pause.textContent='Retomar';pause.setAttribute('aria-pressed','true')}
+ document.addEventListener('visibilitychange',start);
+ let x=null;shell?.addEventListener('touchstart',e=>{x=e.changedTouches[0]?.clientX??null},{passive:true});
+ shell?.addEventListener('touchend',e=>{if(x===null)return;const d=(e.changedTouches[0]?.clientX??x)-x;x=null;if(Math.abs(d)>55){select(idx+(d<0?1:-1));start()}},{passive:true});
+ start();
+})();
+</script>
 </body></html>
