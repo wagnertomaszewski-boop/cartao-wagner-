@@ -1,0 +1,80 @@
+/* Mandato em Ação — revitalização visual V2 em homologação
+   Apenas apresentação. Não altera JS, autenticação, enquetes, protocolos ou envio. */
+:root { --v2-sky:#eef5fd; --v2-ink:#102c4c; --v2-outline:#d9e5f0; --v2-shadow:0 10px 26px rgba(14,57,101,.075); }
+#solicitar, #acompanhar, #projetos, #detalhesProjeto, #noticias,
+#pedidosProvidencias, #pedidosInformacao, #agendaPublica {
+  background:linear-gradient(180deg,#eef5fb 0%,#f7f9fc 240px,#f7f9fc 100%);
+  min-height:calc(100vh - 76px);
+}
+#solicitar .top, #acompanhar .top, #projetos .top, #detalhesProjeto .top,
+#noticias .top, #pedidosProvidencias .top, #pedidosInformacao .top, #agendaPublica .top {
+  background:linear-gradient(145deg,#126cbd 0%,#09599f 48%,#074575 100%);
+  color:#fff; border-radius:0 0 28px 28px;
+  box-shadow:0 8px 24px rgba(4,65,126,.12);
+}
+#solicitar .top h1, #acompanhar .top h1, #projetos .top h1,
+#noticias .top h1, #agendaPublica .top h1, #detalhesProjeto .top h1 {
+  letter-spacing:-.028em; line-height:1.12;
+}
+#solicitar .wrap, #acompanhar .wrap, #projetos .wrap, #detalhesProjeto .wrap,
+#noticias .wrap, #pedidosProvidencias .wrap, #pedidosInformacao .wrap, #agendaPublica .wrap {
+  padding-top:18px; padding-bottom:30px;
+}
+#solicitar .card, #acompanhar .card, #projetos .card, #noticias .card,
+#pedidosProvidencias .card, #pedidosInformacao .card, #agendaPublica .card,
+#detalhesProjeto .detail-frame {
+  background:#fff; border:1px solid var(--v2-outline);
+  border-radius:24px; box-shadow:var(--v2-shadow);
+}
+#solicitar .section-title, #projetos .project-head h2, #noticias .card h2,
+#agendaPublica .card h2 {color:var(--v2-ink);letter-spacing:-.015em;}
+#solicitar .cat {
+  border:1px solid #dbe6f0; border-radius:16px; background:#fff;
+  box-shadow:0 3px 9px rgba(18,63,107,.035);
+  transition:background-color .15s,border-color .15s,transform .15s;
+  min-height:67px;
+}
+#solicitar .cat:focus-visible, #projetos .project-filter:focus-visible,
+#acompanhar button:focus-visible, #solicitar button:focus-visible,
+#noticias a:focus-visible {outline:3px solid #f3c544;outline-offset:3px;}
+@media(hover:hover){#solicitar .cat:hover {transform:translateY(-2px);border-color:#63a5e0;background:#f2f8ff;}}
+#solicitar input:not([type=file]), #solicitar textarea,
+#acompanhar input:not([type=file]){
+  background:#fff;border:1.5px solid #d0dfed;border-radius:15px;
+  color:#102c4c; min-height:51px; padding:12px 14px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.015);
+}
+#solicitar textarea{min-height:124px;resize:vertical;}
+#solicitar input:focus, #solicitar textarea:focus,#acompanhar input:focus{
+  outline:2px solid rgba(16,115,197,.22);border-color:#1872bb;
+}
+#solicitar .primary, #acompanhar .primary {
+  background:linear-gradient(115deg,#1372c4,#085aa0);
+  border-radius:16px;min-height:54px;box-shadow:0 7px 16px rgba(13,98,173,.16);
+  font-weight:800;
+}
+#solicitar .upload {border-radius:18px;}
+#acompanhar .consulta-cidadao label{font-weight:750;color:#153353;}
+#acompanhar #mostrarChaveV2 {border-radius:13px;}
+#acompanhar #recuperacaoV2 {margin-top:18px;border-top:1px solid #e6edf4;padding-top:14px;}
+#acompanhar #recuperacaoV2 summary {color:#0865ad;font-weight:800;cursor:pointer;}
+#projetos .project-filters {gap:9px;}
+#projetos .project-filter{border-radius:999px;padding:10px 15px;}
+#projetos .project-filter.active {background:#0c65af;color:white;border-color:#0c65af;box-shadow:0 4px 11px rgba(12,101,175,.12);}
+#projetos #projectList > * {border-radius:21px;}
+#noticias article.card {overflow:hidden;margin-bottom:16px;}
+#noticias article.card img {border-radius:16px!important;}
+#noticias article.card p {line-height:1.55;}
+#noticias article.card a {text-underline-offset:3px;}
+#agendaPublica .card{margin-bottom:14px;}
+/* Página inicial: manter foto, assinatura, destaque compacto e funções originais */
+#home .v2-main {background:linear-gradient(180deg,#f5f8fc,#f8fafe);}
+#home .intro {color:#61768b;}
+#home .tile {transition:transform .15s,box-shadow .15s;}
+@media(hover:hover){#home .tile:hover {transform:translateY(-2px);box-shadow:0 11px 26px rgba(8,83,151,.15);}}
+@media(prefers-reduced-motion:reduce){#home .tile,#solicitar .cat{transition:none;}}
+@media(max-width:420px){
+ #solicitar .wrap,#acompanhar .wrap,#projetos .wrap,#noticias .wrap{padding-left:12px;padding-right:12px;}
+ #solicitar .card,#acompanhar .card,#projetos .card,#noticias .card{border-radius:21px;}
+ #projetos .project-filter{padding:9px 12px;}
+}
