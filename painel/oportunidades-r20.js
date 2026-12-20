@@ -22,7 +22,7 @@ const css=html('style');css.textContent=
  '#gestaoVagasR20 input:not([type=checkbox]),#gestaoVagasR20 select,#gestaoVagasR20 textarea{padding:10px;border:1px solid #bed2e2;border-radius:9px;min-height:44px;width:100%;box-sizing:border-box;font:inherit;background:#fff;color:#173954}#gestaoVagasR20 .gv-check{flex-direction:row;align-items:flex-start;gap:9px}#gestaoVagasR20 .gv-check input{width:18px;height:18px;flex:0 0 18px}#gestaoVagasR20 .gv-err{color:#a33122}#gestaoVagasR20 :focus-visible{outline:3px solid #b98100;outline-offset:3px}';
 document.head.append(css);
 let shell=html('div');root.append(shell);
-function demoRows(){return [{id:1,empresa:'Empresa demonstrativa (fictícia)',cnpj:'Não informado',cargo:'Atendente de comércio',municipio:'Cristal/RS',area:'Comércio',tipo:'Efetivo',requisitos:'Atendimento ao público e organização do ambiente.',prazo:'2099-12-31',link:'https://example.com',email:'rh@example.com',origem:'Demonstração — não enviar mensagens',status:'pendente',verificada:false,motivo:'',atualizada_em:new Date().toISOString()}]}
+function demoRows(){return [{id:1,empresa:'Empresa demonstrativa (fictícia)',cnpj:'Não informado',cargo:'Atendente de comércio',municipio:'Cristal/RS',area:'Comércio',tipo:'Efetivo',modalidade:'Presencial',requisitos:'Atendimento ao público e organização do ambiente.',prazo:'2099-12-31',link:'https://example.com',email:'rh@example.com',origem:'Demonstração — não enviar mensagens',status:'pendente',verificada:false,motivo:'',atualizada_em:new Date().toISOString()}]}
 async function auth(){
  const token=window.mandatoTokenMfaNativo?.()||(await obterSessaoValida())?.access_token;
  if(!token)throw Error('Entre novamente e confirme o MFA no painel.');
@@ -42,7 +42,7 @@ function field(form,label,name,type='text',opts=[],required=true,max=160){const 
 function formNew(existing=null){
  const form=html('form');form.append(html('h3',existing?'Corrigir dados da vaga':'Registrar vaga recebida por e-mail'));
  field(form,'Empresa','empresa','text',[],true,120);field(form,'CNPJ (quando aplicável)','cnpj','text',[],false,24);
- field(form,'Cargo','cargo','text',[],true,100);field(form,'Município/UF','municipio','text',[],true,80);
+ field(form,'Cargo','cargo','text',[],true,100);field(form,'Modalidade de trabalho','modalidade','select',['Presencial','Híbrido','Remoto']);field(form,'Município/UF da vaga ou da empresa (se remoto)','municipio','text',[],true,80);
  field(form,'Área','area','select',areas);field(form,'Tipo de contratação','tipo','select',tipos);
  field(form,'Descrição e requisitos','requisitos','textarea',[],true,1000);const d=field(form,'Prazo de candidatura','prazo','date');d.min=today();
  field(form,'Link HTTPS de candidatura','link','url',[],false,400);field(form,'E-mail público da empresa','email','email',[],false,160);
@@ -70,7 +70,7 @@ async function change(row,payload){
 }
 function card(v){
  const c=html('article',undefined,'gv-card');const expired=v.prazo<today();
- c.append(html('span',expired&&v.status==='aprovada'?'Expirada':estados[v.status]||v.status,'gv-badge'),html('h3',v.cargo),html('p',v.empresa+' · '+v.municipio),html('p',v.area+' · '+v.tipo+' · Prazo: '+v.prazo.split('-').reverse().join('/')),html('p',v.requisitos),html('p','CNPJ: '+(v.cnpj||'Não informado')),html('p','Origem privada: '+v.origem),html('p','Link: '+(v.link||'Não informado')),html('p','E-mail: '+(v.email||'Não informado')));
+ c.append(html('span',expired&&v.status==='aprovada'?'Expirada':estados[v.status]||v.status,'gv-badge'),html('h3',v.cargo),html('p',v.empresa+' · '+v.municipio),html('p',v.area+' · '+v.modalidade+' · '+v.tipo+' · Prazo: '+v.prazo.split('-').reverse().join('/')),html('p',v.requisitos),html('p','CNPJ: '+(v.cnpj||'Não informado')),html('p','Origem privada: '+v.origem),html('p','Link: '+(v.link||'Não informado')),html('p','E-mail: '+(v.email||'Não informado')));
  if(v.motivo)c.append(html('p','Motivo da última decisão: '+v.motivo));
  const actions=html('div',undefined,'gv-actions');
  if(['pendente','correcao'].includes(v.status)){
