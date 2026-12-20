@@ -621,9 +621,11 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
 <p class="job-count" id="job-count" aria-live="polite"></p><div id="v2-lista-vagas"></div>
 <details class="job-demo"><summary>Ver exemplo de anúncio (homologação)</summary><article class="job-card"><span class="v2-jobs-badge">EXEMPLO FICTÍCIO · NÃO É VAGA REAL</span><h3>Atendente de comércio</h3><p><strong>Empresa demonstrativa</strong> · Cristal/RS</p><p>Comércio · Efetivo</p><p>Requisitos: ensino médio e atendimento ao público.</p><div class="job-demo-button">Candidatar-se pelo site da empresa</div><div class="job-demo-button">Enviar currículo por e-mail</div><p>Botões ilustrativos. Nenhuma candidatura será enviada.</p></article></details>
 </section>
-<section class="card" id="job-divulgar" tabindex="-1"><h2>Quer divulgar uma vaga?</h2><p>Preencha os dados para enviar o anúncio à equipe do mandato. Após conferência, a vaga poderá ser publicada.</p>
+<section class="card" id="job-divulgar" tabindex="-1"><h2>Quer divulgar uma vaga?</h2><p>Preencha os dados para enviar o anúncio à equipe do mandato. A equipe verificará a empresa, o conteúdo e os canais de candidatura. O envio não garante publicação.</p>
 <form class="job-form" id="job-form">
 <label>Nome da empresa<input required name="empresa" maxlength="120" autocomplete="organization"></label>
+<label>CNPJ (quando aplicável)<input name="cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
+<label>E-mail comercial para conferência<input required name="origem" type="email" maxlength="160" placeholder="contato@empresa.com.br"></label>
 <label>Cargo<input required name="cargo" maxlength="100"></label>
 <label>Município/UF<input required name="municipio" maxlength="80" placeholder="Ex.: Cristal/RS"></label>
 <label>Área profissional<select required name="area"><option value="">Selecione</option><option>Comércio</option><option>Agricultura</option><option>Serviços</option><option>Indústria</option><option>Educação</option><option>Saúde</option><option>Estágio e aprendizagem</option><option>Outras</option></select></label>
@@ -644,7 +646,19 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
  const root=document.getElementById('oportunidades');
  // Cadastro público: incluir somente anúncios verificados, autorizados e com prazo vigente.
  // Formato: {empresa,cargo,municipio,area,tipo,requisitos,prazo:"AAAA-MM-DD",link:"https://...",email:"rh@empresa.com.br",aprovada:true}
- const vagas=[];
+ const INTEGRACAO_ATIVA=false; // Somente após migração, testes e aprovação explícita.
+ let vagas=[];
+ let falhaVagas=false;
+ async function consultarVagasAprovadas(){
+   if(!INTEGRACAO_ATIVA)return;
+   try{
+     const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/mandato_vagas_publicas_r20',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+     if(!r.ok)throw Error('Falha ao consultar');
+     const itens=await r.json();if(!Array.isArray(itens))throw Error('Resposta inesperada');
+     vagas=itens;falhaVagas=false;
+   }catch{vagas=[];falhaVagas=true}
+   atualizar();
+ }
  const $=id=>root.querySelector('#'+id);
  const hoje=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
  const normal=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -661,6 +675,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
    const filtradas=todas.filter(v=>(!cidade.value||v.municipio===cidade.value)&&(!area.value||v.area===area.value)&&normal([v.cargo,v.empresa,v.requisitos].join(' ')).includes(normal(busca.value)));
    $('job-count').textContent=filtradas.length===1?'1 vaga encontrada':filtradas.length+' vagas encontradas';
    lista.replaceChildren();
+   if(falhaVagas){lista.append(el('p','Não foi possível consultar as vagas. Tente novamente mais tarde.'));return;}
    if(!filtradas.length){const vazio=el('div',undefined,'v2-jobs-empty');vazio.append(el('strong',todas.length?'Nenhuma vaga com esses filtros':'Novas oportunidades em breve'),el('p',todas.length?'Tente outra busca ou área profissional.':'As vagas aparecerão aqui após conferência e aprovação das informações.'));lista.append(vazio);return;}
    filtradas.forEach(v=>{
     const card=el('article',undefined,'job-card');
@@ -677,15 +692,16 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
  form.addEventListener('submit',e=>{
    e.preventDefault(); const d=Object.fromEntries(new FormData(form));Object.keys(d).forEach(k=>d[k]=String(d[k]).trim());
    const msg=m=>{status.textContent=m;status.hidden=false};
-   if(!d.empresa||!d.cargo||!d.municipio||!d.requisitos){msg('Preencha os campos obrigatórios.');return}
+   if(!d.empresa||!d.cargo||!d.municipio||!d.requisitos||!seguroEmail(d.origem)){msg('Preencha os campos obrigatórios.');return}
+   if(d.cnpj&&d.cnpj.replace(/\D/g,'').length!==14){msg('Informe o CNPJ com 14 algarismos ou deixe em branco.');return}
    if(d.prazo<hoje()){msg('Informe um prazo de candidatura válido.');return}
    if(!d.link&&!d.email){msg('Informe um link ou e-mail para candidatura.');return}
    if(d.link&&!seguraLink(d.link)){msg('Informe um link seguro, iniciado por https://.');return}
    if(d.email&&!seguroEmail(d.email)){msg('Informe um e-mail válido.');return}
-   const body=['Empresa: '+d.empresa,'Cargo: '+d.cargo,'Município: '+d.municipio,'Área: '+d.area,'Tipo: '+d.tipo,'Requisitos: '+d.requisitos,'Prazo: '+d.prazo,'Link de candidatura: '+(d.link||'Não informado'),'E-mail para currículos: '+(d.email||'Não informado')].join('\n');
+   const body=['Empresa: '+d.empresa,'CNPJ: '+(d.cnpj||'Não informado'),'E-mail comercial para conferência: '+d.origem,'Cargo: '+d.cargo,'Município: '+d.municipio,'Área: '+d.area,'Tipo: '+d.tipo,'Requisitos: '+d.requisitos,'Prazo: '+d.prazo,'Link de candidatura: '+(d.link||'Não informado'),'E-mail para currículos: '+(d.email||'Não informado')].join('\n');
    status.hidden=true;window.location.href='mailto:Wagner.tomaszewski@gmail.com?subject='+encodeURIComponent('Divulgação de vaga - Mandato em Ação')+'&body='+encodeURIComponent(body);
  });
- atualizar();new MutationObserver(()=>{if(root.classList.contains('active')){form.elements.prazo.min=hoje();atualizar()}}).observe(root,{attributes:true,attributeFilter:['class']});
+ atualizar();new MutationObserver(()=>{if(root.classList.contains('active')){form.elements.prazo.min=hoje();atualizar();consultarVagasAprovadas()}}).observe(root,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </main>
