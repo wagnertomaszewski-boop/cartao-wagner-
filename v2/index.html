@@ -786,10 +786,11 @@ async function carregarAgendaPublicaV2(){
  if(!box)return;
  box.innerHTML='<div class="poll-card">Carregando compromissos...</div>';
  try{
-  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/agenda_publica_mandato',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});
+  const agora=new Date();
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/agenda_publica_mandato',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_inicio:agora.toISOString()})});
   const d=await r.json().catch(()=>null);
   if(!r.ok)throw Error(d?.message||'Não foi possível consultar a agenda.');
-  const lista=Array.isArray(d)?d:[];
+  const lista=Array.isArray(d)?d.filter(i=>new Date(i.inicio_em).getTime()>=agora.getTime()):[];
   if(!lista.length){box.innerHTML='<div class="poll-card"><span class="poll-tag">EM PREPARAÇÃO</span><h3>Nenhum compromisso divulgado por enquanto</h3><p class="poll-intro">As próximas atividades aparecerão aqui quando forem publicadas pelo mandato.</p></div>';return}
   const tipos={reuniao:'Reunião',sessao:'Sessão da Câmara',visita:'Visita',audiencia:'Audiência',evento:'Evento',tarefa:'Atividade',outro:'Compromisso'};
   const estados={agendado:'Agendado',confirmado:'Confirmado',realizado:'Realizado',cancelado:'Cancelado'};
