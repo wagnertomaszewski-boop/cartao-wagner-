@@ -9,6 +9,7 @@ create table public.mandato_vagas_r20 (
  cnpj text not null default '' check (cnpj='' or cnpj ~ '^[0-9]{14}$'),
  cargo text not null check (char_length(btrim(cargo)) between 1 and 100),
  municipio text not null check (char_length(btrim(municipio)) between 1 and 80),
+ modalidade text not null default 'Presencial' check (modalidade in ('Presencial','Híbrido','Remoto')),
  area text not null check (area in ('Comércio','Agricultura','Serviços','Indústria','Educação','Saúde','Estágio e aprendizagem','Outras')),
  tipo text not null check (tipo in ('Efetivo','Temporário','Estágio','Jovem aprendiz','Outro')),
  requisitos text not null check (char_length(btrim(requisitos)) between 1 and 1000),
@@ -39,8 +40,8 @@ alter table public.mandato_vagas_r20 enable row level security;
 alter table public.mandato_vagas_auditoria_r20 enable row level security;
 revoke all on public.mandato_vagas_r20, public.mandato_vagas_auditoria_r20 from public, anon, authenticated;
 grant select on public.mandato_vagas_r20, public.mandato_vagas_auditoria_r20 to authenticated;
-grant insert (empresa,cnpj,cargo,municipio,area,tipo,requisitos,prazo,link,email,origem,status,verificada,motivo) on public.mandato_vagas_r20 to authenticated;
-grant update (empresa,cnpj,cargo,municipio,area,tipo,requisitos,prazo,link,email,origem,status,verificada,motivo) on public.mandato_vagas_r20 to authenticated;
+grant insert (empresa,cnpj,cargo,municipio,modalidade,area,tipo,requisitos,prazo,link,email,origem,status,verificada,motivo) on public.mandato_vagas_r20 to authenticated;
+grant update (empresa,cnpj,cargo,municipio,modalidade,area,tipo,requisitos,prazo,link,email,origem,status,verificada,motivo) on public.mandato_vagas_r20 to authenticated;
 grant usage on sequence public.mandato_vagas_r20_id_seq to authenticated;
 create policy vagas_r20_admin_select on public.mandato_vagas_r20 for select to authenticated using ((select auth.uid())='ca5c30ec-828e-4c95-a0b9-a415bb9b3643'::uuid and (select auth.jwt()->>'aal')='aal2');
 create policy vagas_r20_admin_insert on public.mandato_vagas_r20 for insert to authenticated with check ((select auth.uid())='ca5c30ec-828e-4c95-a0b9-a415bb9b3643'::uuid and (select auth.jwt()->>'aal')='aal2' and status='pendente' and not verificada);
@@ -54,7 +55,7 @@ begin
    raise exception 'Transição de status não permitida';
   end if;
   -- Qualquer edição do conteúdo deve voltar à fila pendente.
-  if new.status<>'pendente' and (new.empresa,new.cnpj,new.cargo,new.municipio,new.area,new.tipo,new.requisitos,new.prazo,new.link,new.email,new.origem) is distinct from (old.empresa,old.cnpj,old.cargo,old.municipio,old.area,old.tipo,old.requisitos,old.prazo,old.link,old.email,old.origem) then
+  if new.status<>'pendente' and (new.empresa,new.cnpj,new.cargo,new.municipio,new.modalidade,new.area,new.tipo,new.requisitos,new.prazo,new.link,new.email,new.origem) is distinct from (old.empresa,old.cnpj,old.cargo,old.municipio,old.modalidade,old.area,old.tipo,old.requisitos,old.prazo,old.link,old.email,old.origem) then
    raise exception 'Edite a vaga na fila pendente antes de decidir';
   end if;
  elsif new.status<>'pendente' or new.verificada then
@@ -77,15 +78,15 @@ revoke all on function mandato_vagas_privado_r20.auditar() from public,anon,auth
 create trigger mandato_vagas_r20_auditar after insert or update on public.mandato_vagas_r20 for each row execute function mandato_vagas_privado_r20.auditar();
 
 -- Projeção pública: nenhum CNPJ, origem, motivo, auditoria ou registros pendentes.
-create function mandato_vagas_privado_r20.listar_publicas() returns table(id bigint,empresa text,cargo text,municipio text,area text,tipo text,requisitos text,prazo date,link text,email text,aprovada boolean) language sql stable security definer set search_path='' as $$
- select v.id,v.empresa,v.cargo,v.municipio,v.area,v.tipo,v.requisitos,v.prazo,v.link,v.email,true
+create function mandato_vagas_privado_r20.listar_publicas() returns table(id bigint,empresa text,cargo text,municipio text,modalidade text,area text,tipo text,requisitos text,prazo date,link text,email text,aprovada boolean) language sql stable security definer set search_path='' as $$
+ select v.id,v.empresa,v.cargo,v.municipio,v.modalidade,v.area,v.tipo,v.requisitos,v.prazo,v.link,v.email,true
  from public.mandato_vagas_r20 v where v.status='aprovada' and v.verificada and v.prazo >= (now() at time zone 'America/Sao_Paulo')::date
  order by v.prazo,v.id limit 500
 $$;
 revoke all on function mandato_vagas_privado_r20.listar_publicas() from public,anon,authenticated;
 grant usage on schema mandato_vagas_privado_r20 to anon,authenticated;
 grant execute on function mandato_vagas_privado_r20.listar_publicas() to anon,authenticated;
-create function public.mandato_vagas_publicas_r20() returns table(id bigint,empresa text,cargo text,municipio text,area text,tipo text,requisitos text,prazo date,link text,email text,aprovada boolean) language sql stable security invoker set search_path='' as $$
+create function public.mandato_vagas_publicas_r20() returns table(id bigint,empresa text,cargo text,municipio text,modalidade text,area text,tipo text,requisitos text,prazo date,link text,email text,aprovada boolean) language sql stable security invoker set search_path='' as $$
  select * from mandato_vagas_privado_r20.listar_publicas()
 $$;
 revoke all on function public.mandato_vagas_publicas_r20() from public,anon,authenticated;
