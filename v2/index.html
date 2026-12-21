@@ -653,8 +653,8 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
 <label>E-mail para currículos (opcional)<input name="email" type="email" maxlength="160" placeholder="rh@empresa.com.br" inputmode="email"></label>
 <p>Informe ao menos um canal de candidatura. Use somente contatos públicos autorizados pela empresa.</p>
 <p class="job-form-status" id="job-form-status" role="status" hidden></p>
-<button type="submit">Preparar e-mail de divulgação ↗</button>
-<p>O preenchimento abre seu aplicativo de e-mail. Revise e envie a mensagem para a equipe do mandato. Não há publicação automática.</p>
+<button type="submit">Enviar vaga para análise</button>
+<p>O anúncio será recebido pela equipe do mandato para conferência. Somente vagas aprovadas serão publicadas. O CNPJ e o e-mail comercial de conferência não serão exibidos ao público. Não envie currículos neste formulário.</p>
 </form>
 <p class="v2-jobs-note">A divulgação é gratuita. Currículos e candidaturas são enviados diretamente à empresa, sem vínculo com seleção política, apoio ou contrapartida. O aplicativo não recebe currículos.</p>
 </section>
@@ -663,7 +663,10 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
  const root=document.getElementById('oportunidades');
  // Cadastro público: incluir somente anúncios verificados, autorizados e com prazo vigente.
  // Formato: {empresa,cargo,municipio,modalidade,area,tipo,requisitos,prazo:"AAAA-MM-DD",link:"https://...",email:"rh@empresa.com.br",aprovada:true}
- const vagas=[];
+ let vagas=[], estadoLista="carregando";
+ const endpoint=()=>SUPABASE_URL+"/rest/v1/oportunidades_emprego";
+ const headers=()=>({apikey:SUPABASE_KEY,"Content-Type":"application/json"});
+ async function carregarVagas(){estadoLista="carregando";atualizar();try{const r=await fetch(endpoint()+"?select=empresa,cargo,municipio,modalidade,area,tipo,requisitos,prazo,link,email,estado&estado=eq.aprovada&order=prazo.asc&limit=1000",{headers:headers(),cache:"no-store",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();vagas=(await r.json()).map(v=>({...v,aprovada:true}));estadoLista="ok";}catch{vagas=[];estadoLista="erro"}atualizar()}
  const $=id=>root.querySelector('#'+id);
  const hoje=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
  const normal=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -688,6 +691,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
    const filtradas=todas.filter(v=>(!local||escopo(v)===local)&&(!cidade.value||escopo(v)!=='remoto'&&chaveCidade(v.municipio)===cidade.value)&&(!area.value||v.area===area.value)&&normal([v.cargo,v.empresa,v.requisitos].join(' ')).includes(normal(busca.value)));
    $('job-count').textContent=filtradas.length===1?'1 vaga encontrada':filtradas.length+' vagas encontradas';
    lista.replaceChildren();
+   if(estadoLista!=='ok'){const vazio=el('div',undefined,'v2-jobs-empty');vazio.append(el('strong',estadoLista==='erro'?'Não foi possível carregar as vagas':'Carregando vagas…'));if(estadoLista==='erro'){const b=el('button','Tentar novamente');b.type='button';b.onclick=carregarVagas;vazio.append(b)}lista.append(vazio);return;}
    if(!filtradas.length){const vazio=el('div',undefined,'v2-jobs-empty');vazio.append(el('strong',todas.length?'Nenhuma vaga com esses filtros':'Novas oportunidades em breve'),el('p',todas.length?'Tente outra busca ou área profissional.':'As vagas aparecerão aqui após conferência e aprovação das informações.'));lista.append(vazio);return;}
    filtradas.forEach(v=>{
     const card=el('article',undefined,'job-card');
@@ -702,7 +706,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
  cidade.addEventListener('change',atualizar);area.addEventListener('change',atualizar);busca.addEventListener('input',atualizar);
  root.querySelectorAll('[data-job-jump]').forEach(b=>b.addEventListener('click',()=>{const dest=$(b.dataset.jobJump);atualizar();dest.focus({preventScroll:true});dest.scrollIntoView({block:'start',behavior:'auto'})}));
  const form=$('job-form'),status=$('job-form-status');form.elements.prazo.min=hoje();
- form.addEventListener('submit',e=>{
+ form.addEventListener('submit',async e=>{
    e.preventDefault(); const d=Object.fromEntries(new FormData(form));Object.keys(d).forEach(k=>d[k]=String(d[k]).trim());
    const msg=m=>{status.textContent=m;status.hidden=false};
    if(!d.empresa||!d.cargo||!d.municipio||!['Presencial','Híbrido','Remoto'].includes(d.modalidade)||!d.requisitos||!seguroEmail(d.origem)){msg('Preencha os campos obrigatórios.');return}
@@ -711,10 +715,18 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
    if(!d.link&&!d.email){msg('Informe um link ou e-mail para candidatura.');return}
    if(d.link&&!seguraLink(d.link)){msg('Informe um link seguro, iniciado por https://.');return}
    if(d.email&&!seguroEmail(d.email)){msg('Informe um e-mail válido.');return}
-   const body=['Empresa: '+d.empresa,'CNPJ: '+(d.cnpj||'Não informado'),'E-mail comercial para conferência: '+d.origem,'Cargo: '+d.cargo,'Município: '+d.municipio,'Modalidade: '+d.modalidade,'Área: '+d.area,'Tipo: '+d.tipo,'Requisitos: '+d.requisitos,'Prazo: '+d.prazo,'Link de candidatura: '+(d.link||'Não informado'),'E-mail para currículos: '+(d.email||'Não informado')].join('\n');
-   status.hidden=true;window.location.href='mailto:Wagner.tomaszewski@gmail.com?subject='+encodeURIComponent('Divulgação de vaga - Mandato em Ação')+'&body='+encodeURIComponent(body);
+   const botao=form.querySelector('button[type="submit"]');
+   if(botao.disabled)return;
+   botao.disabled=true;botao.textContent='Enviando…';status.style.color='#183b55';msg('Enviando para análise…');
+   try{
+     const r=await fetch(endpoint(),{method:'POST',headers:{...headers(),Prefer:'return=minimal'},body:JSON.stringify(d),cache:'no-store',signal:AbortSignal.timeout(20000)});
+     if(!r.ok){if(r.status===409){msg('Já existe um envio com esses dados. Entre em contato com a equipe para corrigir.');return}throw Error()}
+     form.reset();form.elements.prazo.min=hoje();status.style.color='#096745';msg('Vaga recebida! A equipe fará a conferência antes de publicar. Obrigado.');
+   }catch{status.style.color='#a23b19';msg('Não foi possível confirmar o recebimento. Confira a conexão e tente novamente.')}
+   finally{botao.disabled=false;botao.textContent='Enviar vaga para análise'}
+
  });
- atualizar();new MutationObserver(()=>{if(root.classList.contains('active')){form.elements.prazo.min=hoje();atualizar()}}).observe(root,{attributes:true,attributeFilter:['class']});
+ atualizar();new MutationObserver(()=>{if(root.classList.contains('active')){form.elements.prazo.min=hoje();carregarVagas()}}).observe(root,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </main>
@@ -1416,7 +1428,7 @@ document.addEventListener('DOMContentLoaded',renderPedidosMandatoV2);
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script>document.getElementById('formSolicitacao').addEventListener('submit',e=>e.preventDefault());for(const id of ['botaoEnviar','consultar'])document.getElementById(id).disabled=true;document.getElementById('mensagem').textContent='Carregando acesso seguro. Se não carregar, tente novamente mais tarde.';document.getElementById('mensagem').style.display='block';</script><script>if(["#acompanhar","#recuperacaoV2"].includes(location.hash))go("acompanhar");</script><script type="module" src="./seguranca/tela-privada.mjs?v=selecao-anexos-1"></script>
 <script>
-// Carrossel informativo em homologação: sem consultas externas ou publicação de vagas.
+// Carrossel informativo do mandato.
 (function(){
  const slides=Array.from(document.querySelectorAll('.v2-rotator-slide'));
  const dots=Array.from(document.querySelectorAll('#rotatorIndicadores button'));

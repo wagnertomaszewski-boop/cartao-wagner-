@@ -706,6 +706,13 @@
         <iframe id="frameEnquetes" title="Gerenciamento e resultados das enquetes" style="width:100%;min-height:1150px;border:0;border-radius:14px;background:#f1f5fa" referrerpolicy="same-origin"></iframe>
       </div>
     </section>
+    <section id="viewVagas" class="painel-view">
+      <h2 class="titulo">Oportunidades de emprego</h2>
+      <div class="view-card"><h3>Caixa de recebimento de vagas</h3><p>Confira a empresa, o prazo e os canais de candidatura. Somente aprovações manuais são publicadas. Para decidir, confirme o MFA administrativo.</p>
+      <label for="filtroVagas">Situação</label><select id="filtroVagas" onchange="carregarVagasPainel()"><option value="pendente">Pendentes</option><option value="aprovada">Aprovadas</option><option value="rejeitada">Rejeitadas</option><option value="retirada">Retiradas</option><option value="">Todas</option></select>
+      <button type="button" onclick="carregarVagasPainel()">Atualizar vagas recebidas</button><p id="estadoVagasPainel" role="status"></p></div>
+      <div id="listaVagasPainel"></div>
+    </section>
     <section id="viewMais" class="painel-view">
       <h2 class="titulo">Mais</h2>
       <div class="atalhos-grid">
@@ -713,6 +720,7 @@
         <a class="atalho" href="./agenda.html"><b>📅</b><strong>Minha agenda</strong><span>Compromissos particulares e públicos ↗</span></a>
         <div class="atalho em-preparacao" aria-label="Notícias em preparação"><b>📰</b><strong>Notícias</strong><span>Publicações do mandato · Em preparação</span></div>
         <div class="atalho" role="button" tabindex="0" onclick="irPainel('enquetes',null,true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irPainel('enquetes',null,true)}"><b>📊</b><strong>Enquetes</strong><span>Criar e acompanhar consultas</span></div>
+        <div class="atalho" role="button" tabindex="0" onclick="irPainel('vagas',null,true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irPainel('vagas',null,true)}"><b>💼</b><strong>Oportunidades de emprego</strong><span>Receber, conferir e aprovar vagas</span></div>
         <div class="atalho em-preparacao" aria-label="Documentos em preparação"><b>📁</b><strong>Documentos</strong><span>Arquivos e materiais do mandato · Em preparação</span></div>
         <div class="atalho em-preparacao" aria-label="Configurações em preparação"><b>⚙️</b><strong>Configurações</strong><span>Preferências do painel · Em preparação</span></div>
       </div>
@@ -752,8 +760,40 @@ function recarregarSemCache(){
 }
 
 
+let idCargaVagas=0;
+async function carregarVagasPainel(){
+  const id=++idCargaVagas,lista=document.getElementById('listaVagasPainel'),estado=document.getElementById('estadoVagasPainel');
+  lista.replaceChildren();estado.textContent='Carregando…';
+  try{
+    const s=await obterSessaoValida();if(!s?.access_token)throw Error('Entre novamente no painel.');
+    const filtro=document.getElementById('filtroVagas').value;
+    const r=await fetch(SUPABASE_URL+'/rest/v1/oportunidades_emprego?select=*&order=created_at.desc&limit=250'+(filtro?'&estado=eq.'+encodeURIComponent(filtro):''),{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+s.access_token},cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(!r.ok)throw Error('Não foi possível consultar as vagas.');
+    const rows=await r.json();if(id!==idCargaVagas)return;
+    estado.textContent=rows.length?rows.length+' vaga(s) recebida(s)':'Nenhuma vaga nesta situação.';
+    const elem=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n};
+    for(const v of rows){
+      const card=elem('article','');card.className='view-card';card.style.overflowWrap='anywhere';
+      card.append(elem('h3',v.cargo+' — '+v.empresa),elem('p','Situação: '+v.estado+' · Recebida em '+new Date(v.created_at).toLocaleString('pt-BR')));
+      for(const [k,val] of [['CNPJ',v.cnpj],['E-mail de conferência',v.origem],['Município',v.municipio],['Modalidade',v.modalidade],['Área',v.area],['Contratação',v.tipo],['Descrição e requisitos',v.requisitos],['Prazo',v.prazo],['Link de candidatura',v.link],['E-mail de candidatura',v.email]]){const par=elem('p',k+': '+(val||'Não informado'));par.style.whiteSpace='pre-wrap';card.append(par)}
+      for(const [dest,rotulo] of (v.estado==='pendente'?[['aprovada','Aprovar e publicar'],['rejeitada','Rejeitar']]:v.estado==='aprovada'?[['retirada','Retirar publicação']]:[])){
+        const b=elem('button',rotulo);b.type='button';b.onclick=async()=>{
+          if(!confirm(dest==='aprovada'?'Você conferiu a identidade da empresa, a validade da vaga e autorizou os canais públicos de candidatura?':'Confirma a decisão '+rotulo.toLowerCase()+'?'))return;
+          b.disabled=true;try{
+            const sess=await obterSessaoValida();const token=window.mandatoTokenMfaNativo?.()||sess?.access_token;if(!token)throw Error('Entre novamente no painel.');
+            const resp=await fetch(SUPABASE_URL+'/rest/v1/oportunidades_emprego?id=eq.'+encodeURIComponent(v.id)+'&estado=eq.'+encodeURIComponent(v.estado),{method:'PATCH',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({estado:dest,revisada_em:new Date().toISOString()}),signal:AbortSignal.timeout(15000)});
+            if(!resp.ok)throw Error('Não foi possível decidir. Confirme o MFA administrativo e confira se o prazo está vigente.');
+            if(!(await resp.json()).length)throw Error('Nenhuma alteração. Confirme o MFA administrativo na área de recuperação e atualize a lista.');
+            await carregarVagasPainel();
+          }catch(e){estado.textContent=e.message}finally{b.disabled=false}
+        };card.append(b);
+      }
+      lista.append(card);
+    }
+  }catch(e){if(id===idCargaVagas)estado.textContent=e.message}
+}
 function irPainel(destino, botao, alterarHash=true){
-  const destinoSeguro=["inicio","solicitacoes","lembretes","resultados","projetos","enquetes","mais"].includes(destino)?destino:"inicio";
+  const destinoSeguro=["inicio","solicitacoes","lembretes","resultados","projetos","enquetes","vagas","mais"].includes(destino)?destino:"inicio";
 
   document.querySelectorAll(".painel-view").forEach(v=>v.classList.remove("ativa"));
   document.querySelectorAll(".painel-bottom button").forEach(b=>b.classList.remove("ativo"));
@@ -765,6 +805,7 @@ function irPainel(destino, botao, alterarHash=true){
     resultados:"viewResultados",
     projetos:"viewProjetos",
     enquetes:"viewEnquetes",
+    vagas:"viewVagas",
     mais:"viewMais"
   };
   document.getElementById(mapaViews[destinoSeguro])?.classList.add("ativa");
@@ -774,7 +815,7 @@ function irPainel(destino, botao, alterarHash=true){
   }
 
   const botoes=[...document.querySelectorAll(".painel-bottom button")];
-  const indice={inicio:0,solicitacoes:1,lembretes:2,resultados:3,projetos:4,enquetes:4,mais:4}[destinoSeguro];
+  const indice={inicio:0,solicitacoes:1,lembretes:2,resultados:3,projetos:4,enquetes:4,vagas:4,mais:4}[destinoSeguro];
   if(botoes[indice]) botoes[indice].classList.add("ativo");
 
   const titulo=document.getElementById("secSolicitacoes");
@@ -794,6 +835,8 @@ function irPainel(destino, botao, alterarHash=true){
 
       });
     });
+  } else if(destinoSeguro==="vagas"){
+    carregarVagasPainel();
   } else if(destinoSeguro==="lembretes"){
     carregarLembretes();
   } else if(destinoSeguro==="projetos"){
@@ -1279,6 +1322,7 @@ function removerDocumentoPendente(id, indice) {
 }
 
 function mostrarLogin(mensagem = "") {
+  idCargaVagas++;document.getElementById("listaVagasPainel")?.replaceChildren();
   window.painelMapaPrivadoLimpar?.();
   document.getElementById("telaLogin").style.display = "block";
   document.querySelector("header").style.display = "none";
