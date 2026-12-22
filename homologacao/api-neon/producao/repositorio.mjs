@@ -8,7 +8,7 @@ import {anexosLegados} from './anexos-legados.mjs';
 const falha=(status,m)=>Object.assign(Error(m),{status});
 const alfabetoChave='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const alfabetoClaro='23456789ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
-const personalizadaValida=chave=>typeof chave==='string'&&/^[A-Za-z0-9]{8,40}$/.test(chave)&&/[A-Z]/.test(chave)&&/[a-z]/.test(chave)&&/[0-9]/.test(chave)&&new Set(chave).size>=6;
+const personalizadaValida=chave=>typeof chave==='string'&&chave.length>=8&&chave.length<=40&&!/[^!-~]/.test(chave)&&/[A-Z]/.test(chave)&&/[a-z]/.test(chave)&&/[0-9]/.test(chave)&&new Set(chave).size>=6;
 const derivar=promisify(scrypt);
 function chaveCurta(bytes,alfabeto=alfabetoChave){
  let numero=BigInt('0x'+bytes.toString('hex')),chave='';
