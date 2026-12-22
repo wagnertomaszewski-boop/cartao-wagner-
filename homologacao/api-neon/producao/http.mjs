@@ -45,6 +45,7 @@ export function criarHandlerProducao({repositorio,resolverAdminMfa,origemApi,rec
     const resultado=await repositorio.validarCodigo({pedidoId:recibo[1],recibo:recibo[2],codigo:d.codigo,formatoChave:d.formatoChave});
     send(200,resultado,resultado.validado===true?{'Set-Cookie':cookie('',0)}:{});return true;
    }
+   if(['consultar','anexar','baixar'].includes(nome)&&!await repositorio.limitarChavePersonalizada(d)){send(429,{erro:'Aguarde para tentar novamente.'});return true;}
    const resposta=nome==='reabrirSessao'?{autenticado:true,mfaAtivado:true}:nome==='validarSessao'?{autenticado:true,mfaRecente:true}:nome==='listarRecuperacoes'?await repositorio[nome](op):await repositorio[nome](d,op);send(200,resposta);
   }catch(e){
    const pendenciaContato=rota==='admin/recuperacao/emitir'&&e.status===409&&e.codigo==='WHATSAPP_LEGADO_SEM_DESTINO';
