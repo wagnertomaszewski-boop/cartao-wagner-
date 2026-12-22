@@ -1,6 +1,6 @@
 // Exclusivo da prévia Render. Nenhuma rota de solicitações faz chamadas externas.
 const alfabeto='23456789ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
-const chaveValida=k=>typeof k==='string'&&/^[A-Za-z0-9]{8,40}$/.test(k)&&/[A-Z]/.test(k)&&/[a-z]/.test(k)&&/[0-9]/.test(k)&&new Set(k).size>=6;
+const chaveValida=k=>typeof k==='string'&&k.length>=8&&k.length<=40&&!/[^!-~]/.test(k)&&/[A-Z]/.test(k)&&/[a-z]/.test(k)&&/[0-9]/.test(k)&&new Set(k).size>=6;
 function gerar(){let s='';while(s.length<12){for(const n of crypto.getRandomValues(new Uint8Array(32))){if(n<Math.floor(256/alfabeto.length)*alfabeto.length&&s.length<12)s+=alfabeto[n%alfabeto.length];}}return s;}
 async function hash(k,p){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p+'\0'+k)))).map(n=>n.toString(16).padStart(2,'0')).join('');}
 export function criarTransporteHomologacao(){
