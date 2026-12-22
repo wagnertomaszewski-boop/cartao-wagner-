@@ -516,3 +516,27 @@ test('retomada web entre domínios mantém recibo em cookie particionado e rejei
   assert.deepEqual(await (await request('solicitacoes/consultar',{protocolo:p.protocolo,chave:p.chaveInicial})).json(),{encontrado:false});
  }finally{await a.db.close();}
 });
+
+test('chave personalizada preserva legado, idempotência e isolamento por protocolo',async()=>{
+ const a=await ambiente();
+ try{
+  const d={...dados(),chavePersonalizada:'nuvem-pedra-vagalume'};
+  const r=await a.repo.cadastrar(d);
+  assert.equal(r.chaveInicial,d.chavePersonalizada);
+  assert.equal((await a.repo.consultar({protocolo:r.protocolo,chave:r.chaveInicial})).encontrado,true);
+  assert.equal((await a.repo.consultar({protocolo:r.protocolo,chave:'nuvem-pedra-vagalumE'})).encontrado,false);
+  assert.equal((await a.repo.cadastrar(d)).repetido,true);
+  await assert.rejects(a.repo.cadastrar({...d,chavePersonalizada:'nuvem-pedra-vagalumE'}),e=>e.status===409);
+  const outro=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000003'),chavePersonalizada:'livro-folha-violino'});
+  assert.equal((await a.repo.consultar({protocolo:outro.protocolo,chave:r.chaveInicial})).encontrado,false);
+  const legado=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000004'),formatoChave:12});
+  assert.equal((await a.repo.consultar({protocolo:legado.protocolo,chave:legado.chaveInicial})).encontrado,true);
+  const clara=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000005'),formatoChave:12,alfabetoClaro:true});
+  assert.doesNotMatch(clara.chaveInicial,/[01iIlLoO]/);
+  assert.equal((await a.repo.consultar({protocolo:clara.protocolo,chave:clara.chaveInicial})).encontrado,true);
+  await assert.rejects(a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000006'),chavePersonalizada:'123456'}),e=>e.status===400);
+  const tentativa={protocolo:r.protocolo,chave:'nuvem-pedra-vagalumE'};
+  for(let i=0;i<8;i++)assert.equal(await a.repo.limitarChavePersonalizada(tentativa),true);
+  assert.equal(await a.repo.limitarChavePersonalizada(tentativa),false);
+ }finally{await a.db.close();}
+});
