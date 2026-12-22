@@ -1,6 +1,6 @@
 import {dataMovimentacao, renderizarHistorico} from './historico-consulta.mjs?v=1';
 import {ativarMascaraTelefone} from './telefone.mjs?v=2be3d5035235f04175e7e8f3965112cec6d5fa28';
-import {criarClienteWeb,criarContratoRecuperacaoCidadao} from './cliente.mjs?v=chave-personalizada-1';
+import {criarClienteWeb,criarContratoRecuperacaoCidadao} from './cliente.mjs?v=chave-8-r23';
 import {criarSelecaoLocalizacao,montarMapaPrivado} from './localizacao.mjs?v=2be3d5035235f04175e7e8f3965112cec6d5fa28';
 import {validarSelecaoArquivos,criarVisualizadorFotos,prepararAnexo} from './fotos.mjs?v=botoes-1';
 const $=id=>document.getElementById(id);let ciclo=0,acesso=null,cadastro=null,pendentes=[],operacaoId=crypto.randomUUID(),ocupado=false,mapa=null,ponto=null;
@@ -89,11 +89,12 @@ function adicionarCopia(campo){
 }
 const progresso=document.createElement('progress');progresso.hidden=true;progresso.setAttribute('aria-label','Arquivos enviados');recibo.append(progresso);
 const chaveOpcao=$('chavePersonalizar'),chavePessoal=$('chavePersonalizada'),chaveConfirmada=$('confirmarChavePersonalizada');
-function atualizarChavePessoal(){const ativa=chaveOpcao.checked;$('camposChavePersonalizada').hidden=!ativa;$('dicaChaveAutomatica').hidden=ativa;for(const campo of [chavePessoal,chaveConfirmada]){campo.disabled=!ativa;campo.required=ativa;if(!ativa){campo.value='';campo.type='password';}}if(!ativa)$('mostrarChavePersonalizada').textContent='Mostrar chaves';}
+function mostrarCampo(campo,mostrar){const botao=$('olho-'+campo.id);campo.type=mostrar?'text':'password';botao.querySelector('span').textContent=mostrar?'Ocultar':'Mostrar';botao.setAttribute('aria-pressed',String(mostrar));const titulo=campo===chavePessoal?'chave':'confirmação da chave';botao.setAttribute('aria-label',(mostrar?'Ocultar ':'Mostrar ')+titulo);}
+function atualizarChavePessoal(){const ativa=chaveOpcao.checked;$('camposChavePersonalizada').hidden=!ativa;$('dicaChaveAutomatica').hidden=ativa;for(const campo of [chavePessoal,chaveConfirmada]){campo.disabled=!ativa;campo.required=ativa;if(!ativa){campo.value='';mostrarCampo(campo,false);}}}
+for(const campo of [chavePessoal,chaveConfirmada])$('olho-'+campo.id).onclick=()=>mostrarCampo(campo,campo.type==='password');
 chaveOpcao.addEventListener('change',atualizarChavePessoal);
-$('mostrarChavePersonalizada').onclick=()=>{const mostrar=chavePessoal.type==='password';for(const campo of [chavePessoal,chaveConfirmada])campo.type=mostrar?'text':'password';$('mostrarChavePersonalizada').textContent=mostrar?'Ocultar chaves':'Mostrar chaves';};
 atualizarChavePessoal();
-function dadosChave(){if(!chaveOpcao.checked)return {};const chave=chavePessoal.value;if(!/^[A-Za-z0-9-]{15,40}$/.test(chave)||!/[A-Za-z]/.test(chave)||new Set(chave.toLowerCase()).size<6)throw Error('Crie uma chave com 15 a 40 caracteres variados, usando letras, números ou hífen.');if(chave!==chaveConfirmada.value)throw Error('As chaves digitadas não coincidem.');return {chavePersonalizada:chave};}
+function dadosChave(){if(!chaveOpcao.checked)return {};const chave=chavePessoal.value;if(!/^[A-Za-z0-9]{8,40}$/.test(chave)||!/[A-Z]/.test(chave)||!/[a-z]/.test(chave)||!/[0-9]/.test(chave)||new Set(chave).size<6)throw Error('Use ao menos 8 caracteres variados, com letra maiúscula, letra minúscula e número.');if(chave!==chaveConfirmada.value)throw Error('As chaves digitadas não coincidem.');return {chavePersonalizada:chave};}
 function finalizarFormulario(){
  $('formSolicitacao').reset();atualizarChavePessoal();
  arquivosSelecionados.length=0;
