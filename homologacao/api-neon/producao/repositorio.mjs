@@ -1,16 +1,20 @@
 // Adaptador ao esquema real existente. Nenhuma cópia de registros para outro banco.
-import {createHmac,createHash,randomUUID,randomBytes,randomInt,timingSafeEqual} from 'node:crypto';
+import {createHmac,createHash,randomUUID,randomBytes,randomInt,timingSafeEqual,scrypt} from 'node:crypto';
+import {promisify} from 'node:util';
 import {verificadorHmac,verificarSegredoServidor} from '../preproducao/segredos-privados.mjs';
 import {hashChavePrivada} from '../chaves-privadas.mjs';
 import {validarArquivoBinario} from '../validacao-arquivo-hml.mjs';
 import {anexosLegados} from './anexos-legados.mjs';
 const falha=(status,m)=>Object.assign(Error(m),{status});
 const alfabetoChave='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-function chaveCurta(bytes){
+const alfabetoClaro='23456789ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
+const personalizadaValida=chave=>typeof chave==='string'&&/^[A-Za-z0-9-]{15,40}$/.test(chave)&&/[A-Za-z]/.test(chave)&&new Set(chave.toLowerCase()).size>=6;
+const derivar=promisify(scrypt);
+function chaveCurta(bytes,alfabeto=alfabetoChave){
  let numero=BigInt('0x'+bytes.toString('hex')),chave='';
  for(let posicao=0;posicao<12;posicao++){
-  chave=alfabetoChave[Number(numero%62n)]+chave;
-  numero/=62n;
+  chave=alfabeto[Number(numero%BigInt(alfabeto.length))]+chave;
+  numero/=BigInt(alfabeto.length);
  }
  return chave;
 }
@@ -29,14 +33,17 @@ export function criarRepositorio({pool,segredo,segredoChaves,storage,agora=()=>D
  if(!pool||typeof segredo!=='string'||segredo.length<32)throw Error('Backend privado não configurado.');
  verificarSegredoServidor(segredoChaves);
  const verificarChave=chave=>typeof chave==='string'&&(/^[A-Za-z0-9]{12}$/.test(chave)||hashChavePrivada(chave))?verificadorHmac('key',chave,segredoChaves):null;
+ // Chaves humanas: derivação lenta, sal por protocolo e segredo do servidor; sem texto puro no banco.
+ const hashPersonalizada=async(chave,protocolo)=>derivar(createHmac('sha256',segredoChaves).update('mandato:personalizada:v1:'+chave).digest(), 'mandato:protocolo:'+protocolo,32,{N:32768,r:8,p:3,maxmem:64*1024*1024});
  const h=(contexto,v)=>createHmac('sha256',segredo).update(contexto+'\0'+v).digest();
  async function tx(fn){const c=await pool.connect();try{await c.query('BEGIN');const v=await fn(c);await c.query('COMMIT');return v;}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}}
  const auditar=(c,evento,id=null,op=null,rec=null)=>c.query('INSERT INTO mandato_privado.auditoria_recuperacao(evento,solicitacao_id,operador_id,pedido_id) VALUES($1,$2,$3,$4)',[evento,id,op,rec]);
  async function limitar(c,contexto,valor,max,ms){const r=await c.query(`INSERT INTO mandato_privado.limites(chave,quantidade,inicio) VALUES($1,1,$2) ON CONFLICT(chave) DO UPDATE SET quantidade=CASE WHEN limites.inicio<$3 THEN 1 ELSE limites.quantidade+1 END,inicio=CASE WHEN limites.inicio<$3 THEN $2 ELSE limites.inicio END RETURNING quantidade`,[h(contexto,valor),new Date(agora()),new Date(agora()-ms)]);return r.rows[0].quantidade<=max;}
- async function autorizado(c,d){const hash=verificarChave(d.chave);if(!hash||typeof d.protocolo!=='string'||d.protocolo.length>80)return null;const r=await c.query('SELECT s.* FROM public.solicitacoes s JOIN mandato_privado.chaves_acompanhamento a ON a.solicitacao_id=s.id WHERE s.protocolo=$1 AND a.segredo_verificador=$2 AND a.revogada_em IS NULL AND a.segredo_versao=1',[d.protocolo,hash]);return r.rows.length===1?r.rows[0]:null;}
+ async function autorizado(c,d){if(typeof d.protocolo!=='string'||d.protocolo.length>80)return null;const pessoal=personalizadaValida(d.chave);const hash=pessoal?await hashPersonalizada(d.chave,d.protocolo):verificarChave(d.chave);if(!hash)return null;const r=await c.query('SELECT s.* FROM public.solicitacoes s JOIN mandato_privado.chaves_acompanhamento a ON a.solicitacao_id=s.id WHERE s.protocolo=$1 AND a.segredo_verificador=$2 AND a.revogada_em IS NULL AND a.segredo_versao=1',[d.protocolo,hash]);if(r.rows.length===1&&pessoal)await c.query('UPDATE mandato_privado.limites SET quantidade=0 WHERE chave=$1',[h('tentativa-chave-pessoal',d.protocolo)]);return r.rows.length===1?r.rows[0]:null;}
  async function arquivoVinculado(c,s,d){const r=await c.query('SELECT * FROM mandato_privado.arquivos WHERE id=$1 AND solicitacao_id=$2',[d.arquivoId,s.id]);return r.rows[0];}
  return {
  async limitarEntrada(referencia){return limitar(pool,'entrada',referencia,40,60000);},
+ async limitarChavePersonalizada(d){if(!personalizadaValida(d.chave)||typeof d.protocolo!=='string'||d.protocolo.length>80)return true;return limitar(pool,'tentativa-chave-pessoal',d.protocolo,8,900000);},
  async cadastrar(d){
   if(!uuid(d.operacaoId)||Object.hasOwn(d,'ficticio')||Object.hasOwn(d,'protocolo')||Object.hasOwn(d,'chave'))throw falha(400,'Cadastro inválido.');
   const campos=[texto(d.p_nome,120),telefone(d.p_whatsapp),texto(d.p_localidade,160),texto(d.p_assunto,160),texto(d.p_descricao,10000)];
@@ -45,8 +52,11 @@ export function criarRepositorio({pool,segredo,segredoChaves,storage,agora=()=>D
   const op=h('operacao',d.operacaoId);
   const curta=chaveCurta(h('chave-cadastro-curta',d.operacaoId));
   const longa=h('chave-cadastro',d.operacaoId).toString('base64url');
-  const chave=d.formatoChave===12?curta:longa;
-  const hash=verificarChave(chave),dadosHash=createHash('sha256').update(JSON.stringify([...campos,lat,lng,origem,precisao])).digest();
+  const clara=chaveCurta(h('chave-cadastro-clara-v1',d.operacaoId),alfabetoClaro);
+  const pessoal=Object.hasOwn(d,'chavePersonalizada');
+  if(pessoal&&!personalizadaValida(d.chavePersonalizada))throw falha(400,'Chave personalizada inválida.');
+  const chave=pessoal?d.chavePersonalizada:d.formatoChave===12?(d.alfabetoClaro===true?clara:curta):longa;
+  const dadosHash=createHash('sha256').update(JSON.stringify([...campos,lat,lng,origem,precisao])).digest();
   const resultado=await tx(async c=>{
    // Serializa repetições da mesma operação antes de criar o registro original.
    await c.query('SELECT pg_advisory_xact_lock($1)',[op.readBigInt64BE(0).toString()]);
@@ -54,13 +64,14 @@ export function criarRepositorio({pool,segredo,segredoChaves,storage,agora=()=>D
    if(anterior){
     if(!Buffer.from(anterior.dados_hash).equals(dadosHash)||anterior.revogada_em||anterior.segredo_versao!==1)throw falha(409,'Envio já processado ou alterado.');
     const verificador=Buffer.from(anterior.segredo_verificador);
-    for(const emitida of [curta,longa])if(verificador.equals(verificarChave(emitida)))return {protocolo:anterior.protocolo,chaveInicial:emitida,repetido:true};
+    if(pessoal){if(verificador.equals(await hashPersonalizada(chave,anterior.protocolo)))return {protocolo:anterior.protocolo,chaveInicial:chave,repetido:true};}
+    else for(const emitida of [curta,clara,longa])if(verificador.equals(verificarChave(emitida)))return {protocolo:anterior.protocolo,chaveInicial:emitida,repetido:true};
     throw falha(409,'Envio já processado ou alterado.');
    }
    if(!await limitar(c,'cadastro-telefone',campos[1],5,3600000))return {erro:429};
    const s=(await c.query(`INSERT INTO public.solicitacoes(nome,whatsapp,localidade,assunto,descricao,status,latitude,longitude,localizacao_origem,precisao_metros,localizacao_autorizada_em) VALUES($1,$2,$3,$4,$5,'Recebida',$6,$7,$8,$9,$10) RETURNING id,protocolo`,[...campos,lat,lng,origem,precisao,origem?new Date(agora()):null])).rows[0];
    if(!s.protocolo||(await c.query('SELECT id FROM public.solicitacoes WHERE protocolo=$1',[s.protocolo])).rows.length!==1)throw falha(409,'Protocolo indisponível; nenhuma solicitação criada.');
-   await c.query('INSERT INTO mandato_privado.chaves_acompanhamento(solicitacao_id,segredo_verificador) VALUES($1,$2)',[s.id,hash]);
+   await c.query('INSERT INTO mandato_privado.chaves_acompanhamento(solicitacao_id,segredo_verificador) VALUES($1,$2)',[s.id,pessoal?await hashPersonalizada(chave,s.protocolo):verificarChave(chave)]);
    await c.query('INSERT INTO mandato_privado.operacoes(id,solicitacao_id,dados_hash) VALUES($1,$2,$3)',[op,s.id,dadosHash]);
    await auditar(c,'cadastro_chave_emitida',s.id);return {protocolo:s.protocolo,chaveInicial:chave};
   });if(resultado.erro)throw falha(429,'Aguarde para enviar outra solicitação.');return resultado;
@@ -189,7 +200,7 @@ export function criarRepositorio({pool,segredo,segredoChaves,storage,agora=()=>D
     await auditar(c,'codigo_incorreto',s.id,null,r.id);
     return {validado:false};
    }
-   const chave=d.formatoChave===12?chaveCurta(randomBytes(16)):randomBytes(32).toString('base64url');
+   const chave=d.formatoChave===12?chaveCurta(randomBytes(16),alfabetoClaro):randomBytes(32).toString('base64url');
    await c.query('INSERT INTO mandato_privado.chaves_acompanhamento(solicitacao_id,segredo_verificador) VALUES($1,$2) ON CONFLICT(solicitacao_id) DO UPDATE SET segredo_verificador=EXCLUDED.segredo_verificador,segredo_versao=1,renovada_em=now(),revogada_em=NULL',[s.id,verificarChave(chave)]);
    await c.query("UPDATE mandato_privado.pedidos_recuperacao SET estado='expirado' WHERE solicitacao_id=$1 AND id<>$2 AND recibo_hash IS NOT NULL AND estado IN ('pendente','aprovado')",[s.id,r.id]);
    await c.query('UPDATE mandato_privado.codigos_recuperacao SET usado_em=now() WHERE id=$1',[k.id]);
