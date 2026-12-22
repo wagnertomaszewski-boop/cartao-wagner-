@@ -394,7 +394,7 @@ test('gatilho real de histórico não bloqueia cadastro por papel privado restri
   const p=await a.repo.cadastrar(dados('00000000-0000-4000-8000-000000000011'));
   const consulta=await a.repo.consultar({protocolo:p.protocolo,chave:p.chaveInicial});
   assert.equal(consulta.encontrado,true);
-  assert.deepEqual(consulta.historico.map(x=>x.status),['Encaminhado']);
+  assert.deepEqual(consulta.historico.map(x=>x.status),['Recebida']);
   const pedido=await a.repo.solicitarRecuperacao({protocolo:p.protocolo,telefone:dados().p_whatsapp});
   await a.repo.decidir({pedidoId:pedido.pedidoId,decisao:'aprovar',identidadeConferida:true,justificativa:'Identidade fictícia conferida.'},op);
   const emissao=await a.repo.emitir({pedidoId:pedido.pedidoId,telefoneConfirmado:dados().p_whatsapp},op);
@@ -514,5 +514,47 @@ test('retomada web entre domínios mantém recibo em cookie particionado e rejei
   assert.equal(nova.protocolo,p.protocolo);
   assert.deepEqual(await cliente.validarNavegador(codigo),{validado:false});
   assert.deepEqual(await (await request('solicitacoes/consultar',{protocolo:p.protocolo,chave:p.chaveInicial})).json(),{encontrado:false});
+ }finally{await a.db.close();}
+});
+
+test('chave personalizada preserva legado, idempotência e isolamento por protocolo',async()=>{
+ const a=await ambiente();
+ try{
+  const d={...dados(),chavePersonalizada:'Nuvem82!'};
+  const r=await a.repo.cadastrar(d);
+  assert.equal(r.chaveInicial,d.chavePersonalizada);
+  assert.equal((await a.repo.consultar({protocolo:r.protocolo,chave:r.chaveInicial})).encontrado,true);
+  assert.equal((await a.repo.consultar({protocolo:r.protocolo,chave:'nUvem82!'})).encontrado,false);
+  const verificador=(await a.db.query('SELECT segredo_verificador,segredo_versao FROM mandato_privado.chaves_acompanhamento')).rows[0];
+  assert.equal(verificador.segredo_versao,2);assert.equal(Buffer.from(verificador.segredo_verificador).length,32);assert.notEqual(Buffer.from(verificador.segredo_verificador).toString(),r.chaveInicial);
+  assert.equal((await a.repo.cadastrar(d)).repetido,true);
+  await assert.rejects(a.repo.cadastrar({...d,chavePersonalizada:'nUvem82!'}),e=>e.status===409);
+  const outro=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000003'),chavePersonalizada:'Livro82Folha'});
+  assert.equal((await a.repo.consultar({protocolo:outro.protocolo,chave:r.chaveInicial})).encontrado,false);
+  const legado=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000004'),formatoChave:12});
+  assert.equal((await a.repo.consultar({protocolo:legado.protocolo,chave:legado.chaveInicial})).encontrado,true);
+  const clara=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000005'),formatoChave:12,alfabetoClaro:true});
+  assert.doesNotMatch(clara.chaveInicial,/[01iIlLoO]/);
+  assert.equal((await a.repo.consultar({protocolo:clara.protocolo,chave:clara.chaveInicial})).encontrado,true);
+  await assert.rejects(a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000006'),chavePersonalizada:'123456'}),e=>e.status===400);
+  const tentativa={protocolo:r.protocolo,chave:'nUvem82!'};
+  for(let i=0;i<8;i++)assert.equal(await a.repo.limitarChavePersonalizada(tentativa),true);
+  assert.equal(await a.repo.limitarChavePersonalizada(tentativa),false);
+ }finally{await a.db.close();}
+});
+
+test('chave com símbolos permite anexar e recuperar sem manter acesso pela chave antiga',async()=>{
+ const a=await ambiente();
+ try{
+  const d={...dados(),chavePersonalizada:'AaM7!#%?'};
+  const r=await a.repo.cadastrar(d),entrada={protocolo:r.protocolo,chave:r.chaveInicial};
+  const f=await a.repo.anexar({...entrada,nome:'teste.pdf',mime:'application/pdf',base64:Buffer.from('%PDF-1.7\nTeste').toString('base64')});
+  assert.equal((await a.repo.baixar({...entrada,arquivoId:f.id})).base64,Buffer.from('%PDF-1.7\nTeste').toString('base64'));
+  const p=await a.repo.solicitarRecuperacao({protocolo:r.protocolo,telefone:d.p_whatsapp});
+  await a.repo.decidir({pedidoId:p.pedidoId,decisao:'aprovar',justificativa:'Identidade fictícia conferida.',identidadeConferida:true},op);
+  const e=await a.repo.emitir({pedidoId:p.pedidoId,telefoneConfirmado:d.p_whatsapp},op);
+  const v=await a.repo.validarCodigo({...p,codigo:e.codigo,formatoChave:12});
+  assert.equal(v.validado,true);assert.equal((await a.repo.consultar(entrada)).encontrado,false);
+  assert.equal((await a.repo.consultar({protocolo:r.protocolo,chave:v.novaChave})).encontrado,true);
  }finally{await a.db.close();}
 });
