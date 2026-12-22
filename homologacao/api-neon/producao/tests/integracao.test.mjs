@@ -520,14 +520,14 @@ test('retomada web entre domínios mantém recibo em cookie particionado e rejei
 test('chave personalizada preserva legado, idempotência e isolamento por protocolo',async()=>{
  const a=await ambiente();
  try{
-  const d={...dados(),chavePersonalizada:'nuvem-pedra-vagalume'};
+  const d={...dados(),chavePersonalizada:'Nuvem82X'};
   const r=await a.repo.cadastrar(d);
   assert.equal(r.chaveInicial,d.chavePersonalizada);
   assert.equal((await a.repo.consultar({protocolo:r.protocolo,chave:r.chaveInicial})).encontrado,true);
-  assert.equal((await a.repo.consultar({protocolo:r.protocolo,chave:'nuvem-pedra-vagalumE'})).encontrado,false);
+  assert.equal((await a.repo.consultar({protocolo:r.protocolo,chave:'Nuvem82x'})).encontrado,false);
   assert.equal((await a.repo.cadastrar(d)).repetido,true);
-  await assert.rejects(a.repo.cadastrar({...d,chavePersonalizada:'nuvem-pedra-vagalumE'}),e=>e.status===409);
-  const outro=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000003'),chavePersonalizada:'livro-folha-violino'});
+  await assert.rejects(a.repo.cadastrar({...d,chavePersonalizada:'Nuvem82x'}),e=>e.status===409);
+  const outro=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000003'),chavePersonalizada:'Livro82Folha'});
   assert.equal((await a.repo.consultar({protocolo:outro.protocolo,chave:r.chaveInicial})).encontrado,false);
   const legado=await a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000004'),formatoChave:12});
   assert.equal((await a.repo.consultar({protocolo:legado.protocolo,chave:legado.chaveInicial})).encontrado,true);
@@ -535,7 +535,7 @@ test('chave personalizada preserva legado, idempotência e isolamento por protoc
   assert.doesNotMatch(clara.chaveInicial,/[01iIlLoO]/);
   assert.equal((await a.repo.consultar({protocolo:clara.protocolo,chave:clara.chaveInicial})).encontrado,true);
   await assert.rejects(a.repo.cadastrar({...dados('00000000-0000-4000-8000-000000000006'),chavePersonalizada:'123456'}),e=>e.status===400);
-  const tentativa={protocolo:r.protocolo,chave:'nuvem-pedra-vagalumE'};
+  const tentativa={protocolo:r.protocolo,chave:'Nuvem82x'};
   for(let i=0;i<8;i++)assert.equal(await a.repo.limitarChavePersonalizada(tentativa),true);
   assert.equal(await a.repo.limitarChavePersonalizada(tentativa),false);
  }finally{await a.db.close();}
