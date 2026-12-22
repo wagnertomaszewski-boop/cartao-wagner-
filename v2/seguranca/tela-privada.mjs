@@ -1,6 +1,6 @@
 import {dataMovimentacao, renderizarHistorico} from './historico-consulta.mjs?v=1';
 import {ativarMascaraTelefone} from './telefone.mjs?v=2be3d5035235f04175e7e8f3965112cec6d5fa28';
-import {criarClienteWeb,criarContratoRecuperacaoCidadao} from './cliente.mjs?v=chave-8-r23';
+import {criarClienteWeb,criarContratoRecuperacaoCidadao} from './cliente.mjs?v=chave-pessoal-oficial-r25';
 import {criarSelecaoLocalizacao,montarMapaPrivado} from './localizacao.mjs?v=2be3d5035235f04175e7e8f3965112cec6d5fa28';
 import {validarSelecaoArquivos,criarVisualizadorFotos,prepararAnexo} from './fotos.mjs?v=botoes-1';
 const $=id=>document.getElementById(id);let ciclo=0,acesso=null,cadastro=null,pendentes=[],operacaoId=crypto.randomUUID(),ocupado=false,mapa=null,ponto=null;
@@ -94,9 +94,51 @@ function atualizarChavePessoal(){const ativa=chaveOpcao.checked;$('camposChavePe
 for(const campo of [chavePessoal,chaveConfirmada])$('olho-'+campo.id).onclick=()=>mostrarCampo(campo,campo.type==='password');
 chaveOpcao.addEventListener('change',atualizarChavePessoal);
 atualizarChavePessoal();
-function dadosChave(){if(!chaveOpcao.checked)return {};const chave=chavePessoal.value;if(!/^[A-Za-z0-9]{8,40}$/.test(chave)||!/[A-Z]/.test(chave)||!/[a-z]/.test(chave)||!/[0-9]/.test(chave)||new Set(chave).size<6)throw Error('Use ao menos 8 caracteres variados, com letra maiúscula, letra minúscula e número.');if(chave!==chaveConfirmada.value)throw Error('As chaves digitadas não coincidem.');return {chavePersonalizada:chave};}
+const formulario=$('formSolicitacao'), estadoChave=$('estadoChavePessoal');
+let erroCampo=null;
+function limparErroCampo(){if(erroCampo){erroCampo.remove();erroCampo=null;}}
+function validarChave(){
+ if(!chaveOpcao.checked)return null;
+ const chave=chavePessoal.value;
+ if(chave.length<8||chave.length>40||/[^!-~]/.test(chave))return [chavePessoal,'Use de 8 a 40 caracteres: letras sem acento, números e símbolos comuns, sem espaços.'];
+ if(!/[A-Z]/.test(chave))return [chavePessoal,'Inclua pelo menos uma letra maiúscula.'];
+ if(!/[a-z]/.test(chave))return [chavePessoal,'Inclua pelo menos uma letra minúscula.'];
+ if(!/[0-9]/.test(chave))return [chavePessoal,'Inclua pelo menos um número.'];
+ if(new Set(chave).size<6)return [chavePessoal,'Use pelo menos 6 caracteres diferentes entre si.'];
+ if(!chaveConfirmada.value)return [chaveConfirmada,'Digite a chave novamente para confirmar.'];
+ if(chave!==chaveConfirmada.value)return [chaveConfirmada,'As chaves digitadas não coincidem. Confira as letras maiúsculas e minúsculas.'];
+ return null;
+}
+function atualizarEstadoChave(){
+ const erro=validarChave();
+ for(const campo of [chavePessoal,chaveConfirmada])campo.removeAttribute('aria-invalid');
+ if(!chaveOpcao.checked||(!chavePessoal.value&&!chaveConfirmada.value)){estadoChave.hidden=true;estadoChave.className='';estadoChave.textContent='';return;}
+ estadoChave.hidden=false;
+ estadoChave.className=erro?'notice err':'notice ok';
+ estadoChave.textContent=erro?erro[1]:'✓ Chave válida e confirmada.';
+}
+function erroEnvio(texto,campo){
+ const aviso=$('mensagem');aviso.className='notice err';aviso.style.display='block';aviso.textContent=texto;
+ limparErroCampo();
+ if(campo){if(campo!==chavePessoal&&campo!==chaveConfirmada){erroCampo=document.createElement('p');erroCampo.className='notice err';erroCampo.setAttribute('role','alert');erroCampo.textContent=texto;campo.after(erroCampo);}campo.setAttribute('aria-invalid','true');campo.focus({preventScroll:true});campo.scrollIntoView({block:'center'});}
+ else aviso.scrollIntoView({block:'center'});
+}
+function validarFormulario(){
+ for(const [id,nome] of [['assunto','Título da solicitação'],['descricao','Descrição'],['nome','Nome completo'],['whatsapp','WhatsApp'],['localidade','Localidade']]){
+  const campo=$(id);
+  if(!campo.value.trim()||!campo.validity.valid){erroEnvio('Preencha corretamente: '+nome+'.',campo);return false;}
+ }
+ const erro=validarChave();
+ if(erro){estadoChave.hidden=false;estadoChave.className='notice err';estadoChave.textContent=erro[1];erroEnvio(erro[1],erro[0]);return false;}
+ return true;
+}
+formulario.noValidate=true;
+for(const campo of [chavePessoal,chaveConfirmada])campo.addEventListener('input',atualizarEstadoChave);
+chaveOpcao.addEventListener('change',atualizarEstadoChave);
+for(const campo of formulario.querySelectorAll('input,textarea'))campo.addEventListener('input',()=>{campo.removeAttribute('aria-invalid');limparErroCampo();});
+function dadosChave(){return chaveOpcao.checked?{chavePersonalizada:chavePessoal.value}:{};}
 function finalizarFormulario(){
- $('formSolicitacao').reset();atualizarChavePessoal();
+ $('formSolicitacao').reset();atualizarChavePessoal();atualizarEstadoChave();
  arquivosSelecionados.length=0;
  mostrarSelecao();
  selecao.limpar();
@@ -115,7 +157,7 @@ async function anexar(){
  $('repetirAnexos').hidden=true;avisar('estadoAnexosRecibo','Todos os arquivos foram enviados.');
 }
 $('repetirAnexos').onclick=async()=>{if(ocupado)return;ocupado=true;try{await anexar();finalizarFormulario();}catch(e){avisar('estadoAnexosRecibo',e.message);}finally{ocupado=false;}};
-$('formSolicitacao').onsubmit=async e=>{e.preventDefault();if(ocupado)return;if(pendentes.length&&cadastro){recibo.scrollIntoView({block:'start'});return;}ocupado=true;$('botaoEnviar').disabled=true;try{const arquivos=validarSelecaoArquivos(arquivosSelecionados);const p=selecao.ler(),cat=document.querySelector('.cat.active')?.dataset.cat||'';cadastro=await api.cadastrar({operacaoId,...dadosChave(),p_nome:$('nome').value,p_whatsapp:$('whatsapp').value,p_localidade:$('localidade').value,p_assunto:(cat?cat+' — ':'')+$('assunto').value,p_descricao:$('descricao').value,...(p?{...p,localizacaoAutorizada:true}:{})});pendentes=arquivos;acesso={protocolo:cadastro.protocolo,chave:cadastro.chaveInicial};$('protocoloEmitido').textContent='Protocolo: '+acesso.protocolo;$('chaveEmitida').value=acesso.chave;recibo.hidden=false;$('estadoAnexosRecibo').style.display='none';$('repetirAnexos').hidden=true;progresso.hidden=true;recibo.focus({preventScroll:true});recibo.scrollIntoView({block:'start'});avisar('mensagem','Solicitação registrada. Seu protocolo e sua chave estão abaixo.');try{await anexar();}catch(e){$('repetirAnexos').hidden=false;avisar('estadoAnexosRecibo','Solicitação salva. '+pendentes.length+' arquivo(s) pendente(s). '+e.message+' Use Reenviar anexos pendentes.');}if(!pendentes.length)finalizarFormulario();}catch(e){avisar('mensagem',e.message);}finally{ocupado=false;$('botaoEnviar').disabled=false;}};
+$('formSolicitacao').onsubmit=async e=>{e.preventDefault();if(ocupado)return;if(pendentes.length&&cadastro){recibo.scrollIntoView({block:'start'});return;}if(!validarFormulario())return;limparErroCampo();avisar('mensagem','Enviando solicitação…');ocupado=true;$('botaoEnviar').disabled=true;try{const arquivos=validarSelecaoArquivos(arquivosSelecionados);const p=selecao.ler(),cat=document.querySelector('.cat.active')?.dataset.cat||'';cadastro=await api.cadastrar({operacaoId,...dadosChave(),p_nome:$('nome').value,p_whatsapp:$('whatsapp').value,p_localidade:$('localidade').value,p_assunto:(cat?cat+' — ':'')+$('assunto').value,p_descricao:$('descricao').value,...(p?{...p,localizacaoAutorizada:true}:{})});pendentes=arquivos;acesso={protocolo:cadastro.protocolo,chave:cadastro.chaveInicial};$('protocoloEmitido').textContent='Protocolo: '+acesso.protocolo;$('chaveEmitida').value=acesso.chave;recibo.hidden=false;$('estadoAnexosRecibo').style.display='none';$('repetirAnexos').hidden=true;progresso.hidden=true;recibo.focus({preventScroll:true});recibo.scrollIntoView({block:'start'});avisar('mensagem','Solicitação registrada. Guarde seu protocolo e sua chave de acompanhamento.');try{await anexar();}catch(e){$('repetirAnexos').hidden=false;avisar('estadoAnexosRecibo','Solicitação salva. '+pendentes.length+' arquivo(s) pendente(s). '+e.message+' Use Reenviar anexos pendentes.');}if(!pendentes.length)finalizarFormulario();}catch(e){erroEnvio(e.message||'Não foi possível enviar. Tente novamente.');}finally{ocupado=false;$('botaoEnviar').disabled=false;}};
 function documento(f){const b=document.createElement('button');b.type='button';b.className='arquivo-acao';b.textContent='Baixar arquivo: '+f.nome;b.onclick=async()=>{b.disabled=true;try{if(!acesso)throw Error('Consulte novamente.');const r=await api.baixar({...acesso,arquivoId:f.id}),bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:r.mime})),a=document.createElement('a');a.href=url;a.download=r.nome;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){avisar('erroAnexoV2',e.message);}finally{b.disabled=false;}};$('rListaAnexosSeguros').append(b);}
 function limparResultado(){
  acesso=null;
@@ -218,7 +260,7 @@ pedirCodigo.onclick=async()=>{
  }
 };
 $('validarTemporario').onclick=async()=>{try{const r=await api.validarNavegador($('codigoTemporario').value);if(r.reciboAusente)throw Error('Recibo indisponível neste navegador. Use o mesmo navegador em que pediu a recuperação.');if(r.validado!==true)throw Error('Código inválido, expirado ou já utilizado.');$('protocolo').value=r.protocolo;$('novaChave').value=r.novaChave;$('novaChaveBloco').hidden=false;avisar('erro','Guarde sua chave individual. Se existia uma chave anterior, ela foi invalidada.');}catch(e){avisar('erro',e.message);}finally{$('codigoTemporario').value='';}};
-function limpar(){chaveOpcao.checked=false;atualizarChavePessoal();exibirChaveConsulta(false);ciclo++;acesso=null;cadastro=null;pendentes=[];arquivosSelecionados.length=0;mostrarSelecao();recibo.hidden=true;limparResultado();$('novaChaveBloco').hidden=true;for(const id of ['chaveEmitida','novaChave','chaveConsultaV2','codigoTemporario'])$(id).value='';$('resultado').classList.remove('show');}
+function limpar(){chaveOpcao.checked=false;atualizarChavePessoal();atualizarEstadoChave();exibirChaveConsulta(false);ciclo++;acesso=null;cadastro=null;pendentes=[];arquivosSelecionados.length=0;mostrarSelecao();recibo.hidden=true;limparResultado();$('novaChaveBloco').hidden=true;for(const id of ['chaveEmitida','novaChave','chaveConsultaV2','codigoTemporario'])$(id).value='';$('resultado').classList.remove('show');}
 addEventListener('pagehide',limpar);addEventListener('pageshow',e=>{if(e.persisted)limpar();});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./service-worker-privado.js?v=chave-12-1',{scope:'./',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 for(const id of ['botaoEnviar','consultar'])$(id).disabled=false;
