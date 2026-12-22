@@ -1,7 +1,7 @@
 import {dataMovimentacao, renderizarHistorico} from './historico-consulta.mjs?v=1';
 import {ativarMascaraTelefone} from './telefone.mjs?v=2be3d5035235f04175e7e8f3965112cec6d5fa28';
-import {criarClienteWeb,criarContratoRecuperacaoCidadao} from './cliente.mjs?v=chave-8-r23';
-import {criarTransporteHomologacao} from './previa-chaves.mjs?v=r23';
+import {criarClienteWeb,criarContratoRecuperacaoCidadao} from './cliente.mjs?v=chave-8-r25';
+import {criarTransporteHomologacao} from './previa-chaves.mjs?v=r25';
 import {criarSelecaoLocalizacao,montarMapaPrivado} from './localizacao.mjs?v=2be3d5035235f04175e7e8f3965112cec6d5fa28';
 import {validarSelecaoArquivos,criarVisualizadorFotos,prepararAnexo} from './fotos.mjs?v=botoes-1';
 const $=id=>document.getElementById(id);let ciclo=0,acesso=null,cadastro=null,pendentes=[],operacaoId=crypto.randomUUID(),ocupado=false,mapa=null,ponto=null;
@@ -102,7 +102,7 @@ function limparErroCampo(){if(erroCampo){erroCampo.remove();erroCampo=null;}}
 function validarChave(){
  if(!chaveOpcao.checked)return null;
  const chave=chavePessoal.value;
- if(!/^[A-Za-z0-9]{8,40}$/.test(chave))return [chavePessoal,'A chave precisa ter de 8 a 40 caracteres: somente letras e números, sem espaços.'];
+ if(chave.length<8||chave.length>40||/[^!-~]/.test(chave))return [chavePessoal,'Use de 8 a 40 caracteres: letras sem acento, números e símbolos comuns, sem espaços.'];
  if(!/[A-Z]/.test(chave))return [chavePessoal,'Inclua pelo menos uma letra maiúscula.'];
  if(!/[a-z]/.test(chave))return [chavePessoal,'Inclua pelo menos uma letra minúscula.'];
  if(!/[0-9]/.test(chave))return [chavePessoal,'Inclua pelo menos um número.'];
