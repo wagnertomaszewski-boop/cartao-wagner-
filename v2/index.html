@@ -735,8 +735,8 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
 </section>
 
 <section id="enquetes" class="page">
-<header class="top"><div class="brand"><button type="button" class="back" onclick="go('home')">‹ Voltar</button><strong>WT · MANDATO EM AÇÃO</strong></div>
-<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><span class="poll-subtitle">APLICATIVO DO MANDATO</span><small>Vereador <b>Wagner Tomaszewski</b></small></div></div><button type="button" class="poll-header-back" onclick="this.closest(\'#enquetes\').classList.contains(\'poll-detail\')?carregarEnquetesPublicas():go(\'home\')">‹ Voltar</button><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
+<header class="top"><div class="brand"><button type="button" class="back" onclick="voltarV2()">‹ Voltar</button><strong>WT · MANDATO EM AÇÃO</strong></div>
+<div class="poll-brand"><img src="./icon-v2-192.png" alt=""><div><strong>Mandato em Ação</strong><span class="poll-subtitle">APLICATIVO DO MANDATO</span><small>Vereador <b>Wagner Tomaszewski</b></small></div></div><button type="button" class="poll-header-back" onclick="voltarV2()">‹ Voltar</button><h1 id="pollHeading">Enquetes da comunidade</h1><p>Sua opinião ajuda a identificar prioridades para Cristal.</p></header>
 <main class="wrap">
  <div class="poll-card"><span class="poll-tag">PARTICIPAÇÃO POPULAR</span><h2>O que a comunidade pensa?</h2><p class="poll-intro">As enquetes são consultas de opinião, não votações oficiais. Cada conta com e-mail confirmado pode participar uma vez por enquete. As respostas individuais não são divulgadas.</p><p class="poll-small">Para proteger a votação, o resultado parcial só aparece depois de participar, quando habilitado pelo responsável.</p></div>
  <div id="pollList" aria-live="polite"><div class="poll-info">Carregando enquetes disponíveis...</div></div>
@@ -744,7 +744,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
 </main></section>
 
 <section id="solicitar" class="page">
-<header class="top"><div class="brand"><span class="back" onclick="go('home')">‹ Voltar</span></div><div class="v2-section-identity"><img src="./icon-v2-192.png" alt="" width="57" height="57"><div class="v2-identity-copy"><strong>Mandato em Ação</strong><span>APLICATIVO DO MANDATO</span><small>Vereador Wagner Tomaszewski</small></div></div><h1>Solicitações</h1><p class="v2-section-subtitle">Envie sua demanda e acompanhe o retorno.</p></header>
+<header class="top"><div class="brand"><span class="back" onclick="voltarV2()">‹ Voltar</span></div><div class="v2-section-identity"><img src="./icon-v2-192.png" alt="" width="57" height="57"><div class="v2-identity-copy"><strong>Mandato em Ação</strong><span>APLICATIVO DO MANDATO</span><small>Vereador Wagner Tomaszewski</small></div></div><h1>Solicitações</h1><p class="v2-section-subtitle">Envie sua demanda e acompanhe o retorno.</p></header>
 <main class="wrap">
 <div class="card v2-category-panel"><h2 class="section-title">O que você deseja solicitar?</h2><p class="v2-category-help">Escolha a categoria que melhor descreve a sua demanda.</p><div class="categories">
 <button type="button" class="cat" data-cat="Infraestrutura e vias públicas" aria-pressed="false"><b aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 3 21M16 3l5 18M12 3v3m0 4v4m0 4v3"/></svg></b><span class="v2-cat-copy"><strong>Infraestrutura e vias públicas</strong><small>Estradas, ruas, buracos e manutenção.</small></span><span class="v2-cat-indicator" aria-hidden="true"></span></button>
@@ -767,7 +767,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
 </form></main></section>
 
 <section id="acompanhar" class="page">
-<header class="top"><div class="brand"><span class="back" onclick="go('home')">‹ Voltar</span></div><div class="v2-section-identity"><img src="./icon-v2-192.png" alt="" width="57" height="57"><div class="v2-identity-copy"><strong>Mandato em Ação</strong><span>APLICATIVO DO MANDATO</span><small>Vereador Wagner Tomaszewski</small></div></div><h1>Acompanhar solicitação</h1><p class="v2-section-subtitle">Consulte o andamento de forma segura.</p></header>
+<header class="top"><div class="brand"><span class="back" onclick="voltarV2()">‹ Voltar</span></div><div class="v2-section-identity"><img src="./icon-v2-192.png" alt="" width="57" height="57"><div class="v2-identity-copy"><strong>Mandato em Ação</strong><span>APLICATIVO DO MANDATO</span><small>Vereador Wagner Tomaszewski</small></div></div><h1>Acompanhar solicitação</h1><p class="v2-section-subtitle">Consulte o andamento de forma segura.</p></header>
 <main class="wrap">
 <div class="card consulta-cidadao v2-consulta-card">
 <div class="v2-consulta-intro"><span class="v2-consulta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg></span><h2>Consulte sua solicitação</h2><p>Informe o número do protocolo e sua chave de acesso.</p></div>
@@ -845,7 +845,7 @@ body:has(#enquetes.active:not(.poll-detail)) #nav-enquetes{background:linear-gra
   <main class="wrap"><div id="projetoDetalheConteudo" class="detail-frame"><div class="detail-body"><p class="muted">Carregando detalhes...</p></div></div></main>
 </section>
 <section id="agendaPublica" class="page">
-<header class="top"><div class="brand"><button type="button" class="back" onclick="go('home')">‹ Voltar</button></div><div class="v2-section-identity"><img src="./icon-v2-192.png" alt="" width="57" height="57"><div class="v2-identity-copy"><strong>Mandato em Ação</strong><span>APLICATIVO DO MANDATO</span><small>Vereador Wagner Tomaszewski</small></div></div><h1>Agenda pública</h1><p>Sessões, reuniões e atividades do mandato divulgadas à comunidade de Cristal.</p></header>
+<header class="top"><div class="brand"><button type="button" class="back" onclick="voltarV2()">‹ Voltar</button></div><div class="v2-section-identity"><img src="./icon-v2-192.png" alt="" width="57" height="57"><div class="v2-identity-copy"><strong>Mandato em Ação</strong><span>APLICATIVO DO MANDATO</span><small>Vereador Wagner Tomaszewski</small></div></div><h1>Agenda pública</h1><p>Sessões, reuniões e atividades do mandato divulgadas à comunidade de Cristal.</p></header>
 <main class="wrap"><div class="card"><h2>Próximos compromissos</h2><p class="muted">Somente eventos autorizados para divulgação são exibidos. Sua agenda particular não é pública.</p></div><div id="agendaV2Lista"><div class="poll-card">Carregando agenda pública...</div></div></main>
 </section>
 <section id="noticias" class="page">
@@ -940,7 +940,100 @@ function reposicionarTopoV2(id){
  topo();
  requestAnimationFrame(()=>{if(vez===navegacaoV2&&document.getElementById(id)?.classList.contains('active'))topo();});
 }
-function go(id,enqueteId){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));let n=document.getElementById('nav-'+(id==='detalhesProjeto'?'projetos':id==='oportunidades'?'home':id==='agendaPublica'?'home':id==='acompanhar'?'solicitar':id));if(n)n.classList.add('active');reposicionarTopoV2(id);if(id==='projetos')carregarProjetosPublicos();if(id==='enquetes')carregarEnquetesPublicas(enqueteId);if(id==='agendaPublica')carregarAgendaPublicaV2()}
+// R26 homologação — um histórico real para o botão/gesto Voltar do Android.
+const NAV_V2='mandato-v2-r26';
+const paginasV2=new Set(Array.from(document.querySelectorAll('.page'),p=>p.id));
+let rotaV2=null, restaurandoV2=false, aguardandoVoltarV2=false, fotoHistoricoV2=null;
+const rotaIgualV2=(a,b)=>a&&b&&a.page===b.page&&String(a.item??'')===String(b.item??'')&&String(a.view??'')===String(b.view??'');
+const validaRotaV2=r=>r?.app===NAV_V2&&paginasV2.has(r.page)&&Number.isInteger(r.depth)&&r.depth>=0;
+const novaRotaV2=(page,item=null,view=null,depth=0)=>({app:NAV_V2,page,item:item==null?null:String(item),view,depth});
+const urlV2=()=>location.pathname+location.search;
+function marcarV2(rota,substituir=false,url=urlV2()){
+ history[substituir?'replaceState':'pushState'](rota,'',url);
+}
+function podeSairV2(destino){
+ if(rotaV2?.page!=='solicitar'||destino.page==='solicitar')return true;
+ const e=window.estadoSaidaSolicitacaoV2?.()||{};
+ if(e.ocupado){alert('Aguarde a conclusão do envio antes de voltar.');return false;}
+ const editado=Array.from(document.querySelectorAll('#formSolicitacao input:not([type=file]):not([type=checkbox]), #formSolicitacao textarea')).some(c=>c.value.trim());
+ return !(editado||e.rascunho)||confirm('Você ainda não enviou sua solicitação. Deseja voltar? O preenchimento fica disponível nesta aba enquanto o aplicativo permanecer aberto.');
+}
+function exibirRotaV2(rota){
+ const anterior=rotaV2;
+ // O resultado privado não é guardado no histórico. Ao sair, limpe o acesso.
+ if(anterior?.view==='resultado'&&rota.view!=='resultado')window.limparResultadoConsultaV2?.();
+ if(anterior?.view==='foto'&&rota.view!=='foto')fecharFotoAmpliadaVisualV2();
+ rotaV2=rota;
+ // Abrir/fechar foto e mostrar resultado não deve recriar a página por baixo.
+ if(anterior&&anterior.page===rota.page&&String(anterior.item??'')===String(rota.item??'')&&anterior.view!==rota.view){
+  if(rota.view==='foto'&&fotoHistoricoV2)abrirFotoAmpliadaVisualV2(fotoHistoricoV2.url,fotoHistoricoV2.descricao);
+  if(rota.view==='resultado'&&!document.getElementById('resultado').classList.contains('show')){
+   rotaV2={...rota,view:null};marcarV2(rotaV2,true);
+  }
+  return;
+ }
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===rota.page));
+ document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));
+ const id=rota.page;
+ const n=document.getElementById('nav-'+(id==='detalhesProjeto'?'projetos':['oportunidades','agendaPublica'].includes(id)?'home':id==='acompanhar'?'solicitar':id));
+ if(n)n.classList.add('active');
+ reposicionarTopoV2(id);
+ if(id==='projetos')carregarProjetosPublicos();
+ if(id==='detalhesProjeto'&&rota.item)mostrarDetalhesProjetoV2(rota.item);
+ if(id==='enquetes')carregarEnquetesPublicas(rota.item);
+ if(id==='agendaPublica')carregarAgendaPublicaV2();
+ if(rota.view==='foto'&&fotoHistoricoV2)abrirFotoAmpliadaVisualV2(fotoHistoricoV2.url,fotoHistoricoV2.descricao);
+}
+function voltarV2(){
+ if(restaurandoV2||aguardandoVoltarV2||!rotaV2)return;
+ if(rotaV2.depth>0){aguardandoVoltarV2=true;history.back();}
+ else if(rotaV2.page!=='home'){go('home');}
+}
+function go(id,item=null,view=null){
+ if(!paginasV2.has(id)||!rotaV2||restaurandoV2||aguardandoVoltarV2)return;
+ if(id==='detalhesProjeto'&&(!Number.isSafeInteger(Number(item))||item==null))return;
+ let destino=novaRotaV2(id,item,view,rotaV2.depth+1);
+ if(rotaIgualV2(rotaV2,destino))return;
+ if(id==='home'&&rotaV2.depth>0){aguardandoVoltarV2=true;history.go(-rotaV2.depth);return;}
+ if(!podeSairV2(destino))return;
+ // Ao entrar diretamente pelo destaque da home, a lista é o passo anterior.
+ if(id==='enquetes'&&item!=null&&(rotaV2.page!=='enquetes'||rotaV2.item!=null)){
+  const lista=novaRotaV2('enquetes',null,null,rotaV2.depth+1);
+  marcarV2(lista);destino.depth=lista.depth+1;
+ }
+ marcarV2(destino);exibirRotaV2(destino);
+}
+function iniciarHistoricoV2(){
+ const salvo=history.state, hash=location.hash;
+ if(validaRotaV2(salvo)){
+  const rota={...salvo};
+  if(rota.view){rota.view=null;marcarV2(rota,true,location.href);}
+  exibirRotaV2(rota);
+ }else{
+  rotaV2=novaRotaV2('home');marcarV2(rotaV2,true);
+  if(['#acompanhar','#recuperacaoV2'].includes(hash)){
+   const destino=novaRotaV2('acompanhar',null,null,1);
+   marcarV2(destino,false,urlV2()+hash);exibirRotaV2(destino);
+  }
+ }
+ window.addEventListener('popstate',e=>{
+  aguardandoVoltarV2=false;
+  if(!validaRotaV2(e.state))return;
+  if(restaurandoV2){restaurandoV2=false;return;}
+  const destino={...e.state};
+  if(!podeSairV2(destino)){
+   const delta=rotaV2.depth-destino.depth;
+   if(delta){restaurandoV2=true;history.go(delta);}
+   return;
+  }
+  if(destino.view==='foto'&&!fotoHistoricoV2){destino.view=null;marcarV2(destino,true);}
+  if(destino.view==='resultado'&&!document.getElementById('resultado').classList.contains('show')){
+   destino.view=null;marcarV2(destino,true);
+  }
+  exibirRotaV2(destino);
+ });
+}
+window.registrarResultadoConsultaV2=()=>{if(rotaV2?.page==='acompanhar'&&rotaV2.view!=='resultado')go('acompanhar',null,'resultado');};
 
 function escAgendaV2(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function carregarAgendaPublicaV2(){
@@ -1118,7 +1211,10 @@ async function carregarProjetosPublicos(){
   aplicarFiltroProjetos(filtro?filtro.dataset.pf:'todos');
  }catch(e){el.innerHTML='<div class="project-empty"><b>Não foi possível carregar</b><p>Verifique sua conexão com a internet.</p><button type="button" class="primary" id="retryProjects">Tentar novamente</button></div>';document.getElementById('retryProjects').onclick=carregarProjetosPublicos}
 }
-async function abrirDetalhesProjeto(id){
+function abrirDetalhesProjeto(id){go('detalhesProjeto',id);}
+let requisicaoProjetoV2=0;
+async function mostrarDetalhesProjetoV2(id){
+ const pedido=++requisicaoProjetoV2;
  const nid=Number(id);
  const registroPublico=atualizacoesPublicasV2.find(item=>item.id===nid);
  if(!Number.isSafeInteger(nid)||(!registroPublico&&nid<=0))return;
@@ -1126,7 +1222,6 @@ async function abrirDetalhesProjeto(id){
  const lista=Array.isArray(listaProjetosPublicos)?listaProjetosPublicos:[];
  const previo=lista.find(p=>Number(p.id)===nid)||null;
 
- go('detalhesProjeto');
  const alvo=document.getElementById('projetoDetalheConteudo');
 
  if(previo){
@@ -1145,6 +1240,7 @@ async function abrirDetalhesProjeto(id){
 
  try{
   let raw=registroPublico||await projetoRpc('consulta_publica_detalhe_projeto',{p_id:nid});
+  if(pedido!==requisicaoProjetoV2||rotaV2.page!=='detalhesProjeto'||rotaV2.item!==String(nid))return;
   let x=raw;
 
   // Aceita resposta direta, array de uma linha ou objeto embrulhado pelo nome da função.
@@ -1202,20 +1298,25 @@ async function abrirDetalhesProjeto(id){
     }).join('')+'</section>';
   }
 
-  html+='<div class="detail-actions"><button type="button" onclick="go(\'projetos\')">Voltar aos projetos</button></div></div>';
+  html+='<div class="detail-actions"><button type="button" onclick="voltarV2()">Voltar aos projetos</button></div></div>';
   alvo.innerHTML=html;
 
  }catch(e){
+  if(pedido!==requisicaoProjetoV2||rotaV2.page!=='detalhesProjeto'||rotaV2.item!==String(nid))return;
   if(previo){
     const aviso=alvo.querySelector('.muted');
     if(aviso) aviso.textContent='Os dados principais estão disponíveis. Não foi possível carregar informações adicionais agora.';
   }else{
-    alvo.innerHTML='<div class="detail-body"><div class="project-empty"><b>Não foi possível abrir os detalhes.</b><p>Tente novamente.</p><button type="button" class="primary" onclick="go(\'projetos\')">Voltar aos projetos</button></div></div>';
+    alvo.innerHTML='<div class="detail-body"><div class="project-empty"><b>Não foi possível abrir os detalhes.</b><p>Tente novamente.</p><button type="button" class="primary" onclick="voltarV2()">Voltar aos projetos</button></div></div>';
   }
  }
 }
 let focoAnteriorFoto=null;
 function abrirFotoAmpliada(url,descricao){
+ if(!url||!rotaV2)return;
+ fotoHistoricoV2={url,descricao};go(rotaV2.page,rotaV2.item,'foto');
+}
+function abrirFotoAmpliadaVisualV2(url,descricao){
  const modal=document.getElementById('ampliadorFotos');
  const img=document.getElementById('fotoAmpliada');
  if(!modal||!img||!url)return;
@@ -1226,7 +1327,8 @@ function abrirFotoAmpliada(url,descricao){
  document.body.classList.add('com-foto-ampliada');
  document.getElementById('fecharFotoAmpliada').focus();
 }
-function fecharFotoAmpliada(){
+function fecharFotoAmpliada(){if(rotaV2?.view==='foto')voltarV2();else fecharFotoAmpliadaVisualV2();}
+function fecharFotoAmpliadaVisualV2(){
  const modal=document.getElementById('ampliadorFotos');
  if(!modal||modal.hidden)return;
  modal.hidden=true;
@@ -1249,8 +1351,7 @@ document.getElementById('projectList').addEventListener('click',function(e){
   if(foto)abrirFotoAmpliada(foto.currentSrc||foto.src,'Fotografia completa do equipamento');
  }
 });
-document.getElementById('nav-projetos').addEventListener('click',()=>go('projetos'));
-document.getElementById('voltarAosProjetos').addEventListener('click',()=>go('projetos'));
+document.getElementById('voltarAosProjetos').addEventListener('click',voltarV2);
 
 // ------- Enquetes com codigo por e-mail (GoTrue) e voto unico por conta -------
 let enquetesPublicas=[], enqueteAtual=null, opcaoEscolhida=null, emailEnquete='', sessaoEnquete=null, ultimaTentativaOtp=0, votoEnviando=false;
@@ -1287,14 +1388,18 @@ async function atualizarDestaqueEnquete(){
 }
 document.addEventListener('DOMContentLoaded',atualizarDestaqueEnquete);
 window.addEventListener('pageshow',evento=>{if(evento.persisted)atualizarDestaqueEnquete()});
+let requisicaoEnqueteV2=0;
 async function carregarEnquetesPublicas(enqueteId){
+ const pedido=++requisicaoEnqueteV2;
  const alvo=$poll('pollList');if(!alvo)return;
  $poll('enquetes').classList.toggle('poll-detail',typeof enqueteId==='number'||typeof enqueteId==='string');$poll('pollHeading').textContent=$poll('enquetes').classList.contains('poll-detail')?'Enquete':'Enquetes da comunidade';
  alvo.innerHTML='<div class="poll-info">Consultando enquetes...</div>';
  try{
   const dados=await pollApi('/rest/v1/enquetes_mandato?select=id,titulo,descricao,fim_em,resultados_apos_voto&publicada=eq.true&order=inicio_em.desc');
+  if(pedido!==requisicaoEnqueteV2||rotaV2.page!=='enquetes'||String(rotaV2.item??'')!==String(enqueteId??''))return;
   enquetesPublicas=Array.isArray(dados)?dados:[];
-  const direta=enquetesPublicas.find(e=>String(e.id)===String(enqueteId));if(direta)return abrirEnquete(direta.id);
+  const direta=enquetesPublicas.find(e=>String(e.id)===String(enqueteId));if(direta)return mostrarEnqueteV2(direta.id);
+  if(enqueteId!=null){rotaV2={...rotaV2,item:null};marcarV2(rotaV2,true);}
   $poll('enquetes').classList.remove('poll-detail');$poll('pollHeading').textContent='Enquetes da comunidade';
   if(!enquetesPublicas.length){
    alvo.innerHTML='<div class="poll-card"><span class="poll-tag">EM PREPARAÇÃO</span><h3>Enquetes em breve</h3><p class="poll-intro">As enquetes serão exibidas aqui quando forem publicadas pelo mandato.</p><div class="poll-info">A votação ainda não foi aberta. Estamos finalizando a verificação por e-mail antes de abrir a participação.</div></div>';
@@ -1308,15 +1413,18 @@ async function carregarEnquetesPublicas(enqueteId){
    d.querySelector('button').onclick=()=>abrirEnquete(e.id);
    alvo.appendChild(d);
   }
- }catch(e){alvo.innerHTML='<div class="poll-card"><div class="poll-info poll-error">Não foi possível carregar as enquetes. Verifique sua conexão.</div><button class="poll-back" type="button">Tentar novamente</button></div>';alvo.querySelector('button').onclick=carregarEnquetesPublicas}
+ }catch(e){alvo.innerHTML='<div class="poll-card"><div class="poll-info poll-error">Não foi possível carregar as enquetes. Verifique sua conexão.</div><button class="poll-back" type="button">Tentar novamente</button></div>';alvo.querySelector('button').onclick=()=>carregarEnquetesPublicas(rotaV2.item)}
 }
-async function abrirEnquete(id){
+function abrirEnquete(id){go('enquetes',id);}
+async function mostrarEnqueteV2(id){
+ const pedido=++requisicaoEnqueteV2;
  const e=enquetesPublicas.find(e=>e.id===id);if(!e)return;
  enqueteAtual=e;opcaoEscolhida=null;
  $poll('enquetes').classList.add('poll-detail');$poll('pollHeading').textContent='Enquete';reposicionarTopoV2('enquetes');
  const alvo=$poll('pollList');alvo.innerHTML='<div class="poll-card">Carregando opções...</div>';
  try{
   const ops=await pollApi('/rest/v1/enquete_opcoes_mandato?select=id,texto,ordem&enquete_id=eq.'+encodeURIComponent(id)+'&order=ordem.asc,id.asc');
+  if(pedido!==requisicaoEnqueteV2||rotaV2.page!=='enquetes'||rotaV2.item!==String(id))return;
   const fechada=e.fim_em && new Date(e.fim_em)<=new Date();
   let html='<div class="poll-card poll-focus"><button type="button" id="pollVoltar" class="poll-back">‹ Voltar</button><div class="poll-status"><span class="poll-tag'+(fechada?' closed':'')+'">'+(fechada?'ENQUETE ENCERRADA':'ENQUETE ABERTA')+'</span><strong>'+ (e.fim_em?'Até '+pollTxt(new Date(e.fim_em).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})):'')+'</strong></div><h2>'+pollTxt(e.titulo)+'</h2><p class="poll-intro">'+pollTxt(e.descricao||'')+'</p>';
   if(!fechada){
@@ -1325,13 +1433,13 @@ async function abrirEnquete(id){
   }else html+='<button id="pollResultados" type="button" class="poll-action">Consultar resultados</button>';
   html+='<div id="pollFeedback" class="poll-info" style="display:none" role="status"></div><div id="pollAuth"></div><div id="pollResultado"></div><div class="poll-privacy"><span class="poll-privacy-email">Uma participação por e-mail confirmado.</span><strong class="poll-privacy-result">'+(e.resultados_apos_voto?'Resultado parcial disponível após participar.':'Resultado parcial não é divulgado.')+'</strong><small class="poll-privacy-note">As respostas individuais não são divulgadas.</small></div></div>';
   alvo.innerHTML=html;
-  $poll('pollVoltar').onclick=carregarEnquetesPublicas;
+  $poll('pollVoltar').onclick=voltarV2;
   if(fechada)$poll('pollResultados').onclick=()=>mostrarResultadosEnquete(e.id);
   else{
    alvo.querySelectorAll('input[name=poll_opcao]').forEach(x=>x.onchange=()=>{opcaoEscolhida=Number(x.value);$poll('pollVotar').disabled=false});
    $poll('pollVotar').onclick=()=>iniciarVotacao(e.id);
   }
- }catch(err){alvo.innerHTML='<div class="poll-card"><div class="poll-info poll-error">'+pollTxt(err.message)+'</div><button type="button" class="poll-back" id="pollVoltar">Voltar</button></div>';$poll('pollVoltar').onclick=carregarEnquetesPublicas}
+ }catch(err){if(pedido!==requisicaoEnqueteV2||rotaV2.page!=='enquetes'||rotaV2.item!==String(id))return;alvo.innerHTML='<div class="poll-card"><div class="poll-info poll-error">'+pollTxt(err.message)+'</div><button type="button" class="poll-back" id="pollVoltar">Voltar</button></div>';$poll('pollVoltar').onclick=voltarV2}
 }
 async function iniciarVotacao(id){
  if(!enqueteAtual||!opcaoEscolhida)return;
@@ -1427,7 +1535,7 @@ function renderPedidosMandatoV2(){
 document.addEventListener('DOMContentLoaded',renderPedidosMandatoV2);
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script>document.getElementById('formSolicitacao').addEventListener('submit',e=>e.preventDefault());for(const id of ['botaoEnviar','consultar'])document.getElementById(id).disabled=true;document.getElementById('mensagem').textContent='Carregando acesso seguro. Se não carregar, tente novamente mais tarde.';document.getElementById('mensagem').style.display='block';</script><script>if(["#acompanhar","#recuperacaoV2"].includes(location.hash))go("acompanhar");</script><script type="module" src="./seguranca/tela-privada.mjs?v=chave-8-r25"></script>
+<script>document.getElementById('formSolicitacao').addEventListener('submit',e=>e.preventDefault());for(const id of ['botaoEnviar','consultar'])document.getElementById(id).disabled=true;document.getElementById('mensagem').textContent='Carregando acesso seguro. Se não carregar, tente novamente mais tarde.';document.getElementById('mensagem').style.display='block';</script><script>iniciarHistoricoV2();</script><script type="module" src="./seguranca/tela-privada.mjs?v=voltar-r26"></script>
 <script>
 // Carrossel informativo em homologação: sem consultas externas ou publicação de vagas.
 (function(){
