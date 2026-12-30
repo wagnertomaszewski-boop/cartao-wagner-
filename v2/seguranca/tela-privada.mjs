@@ -159,6 +159,8 @@ async function anexar(){
 $('repetirAnexos').onclick=async()=>{if(ocupado)return;ocupado=true;try{await anexar();finalizarFormulario();}catch(e){avisar('estadoAnexosRecibo',e.message);}finally{ocupado=false;}};
 $('formSolicitacao').onsubmit=async e=>{e.preventDefault();if(ocupado)return;if(pendentes.length&&cadastro){recibo.scrollIntoView({block:'start'});return;}if(!validarFormulario())return;limparErroCampo();avisar('mensagem','Enviando solicitação…');ocupado=true;$('botaoEnviar').disabled=true;try{const arquivos=validarSelecaoArquivos(arquivosSelecionados);const p=selecao.ler(),cat=document.querySelector('.cat.active')?.dataset.cat||'';cadastro=await api.cadastrar({operacaoId,...dadosChave(),p_nome:$('nome').value,p_whatsapp:$('whatsapp').value,p_localidade:$('localidade').value,p_assunto:(cat?cat+' — ':'')+$('assunto').value,p_descricao:$('descricao').value,...(p?{...p,localizacaoAutorizada:true}:{})});pendentes=arquivos;acesso={protocolo:cadastro.protocolo,chave:cadastro.chaveInicial};$('protocoloEmitido').textContent='Protocolo: '+acesso.protocolo;$('chaveEmitida').value=acesso.chave;recibo.hidden=false;$('estadoAnexosRecibo').style.display='none';$('repetirAnexos').hidden=true;progresso.hidden=true;recibo.focus({preventScroll:true});recibo.scrollIntoView({block:'start'});avisar('mensagem','Solicitação registrada. Guarde seu protocolo e sua chave de acompanhamento.');try{await anexar();}catch(e){$('repetirAnexos').hidden=false;avisar('estadoAnexosRecibo','Solicitação salva. '+pendentes.length+' arquivo(s) pendente(s). '+e.message+' Use Reenviar anexos pendentes.');}if(!pendentes.length)finalizarFormulario();}catch(e){erroEnvio(e.message||'Não foi possível enviar. Tente novamente.');}finally{ocupado=false;$('botaoEnviar').disabled=false;}};
 function documento(f){const b=document.createElement('button');b.type='button';b.className='arquivo-acao';b.textContent='Baixar arquivo: '+f.nome;b.onclick=async()=>{b.disabled=true;try{if(!acesso)throw Error('Consulte novamente.');const r=await api.baixar({...acesso,arquivoId:f.id}),bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:r.mime})),a=document.createElement('a');a.href=url;a.download=r.nome;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){avisar('erroAnexoV2',e.message);}finally{b.disabled=false;}};$('rListaAnexosSeguros').append(b);}
+window.estadoSaidaSolicitacaoV2=()=>({ocupado,rascunho:arquivosSelecionados.length>0||Boolean(selecao.ler())||$('chavePersonalizar').checked||!$('mapaEscolha').hidden});
+window.limparResultadoConsultaV2=()=>{limparResultado();$('rAssunto').textContent='';$('rProtocolo').textContent='';$('rDescricao').textContent='';$('timeline').replaceChildren();$('rRespostas').replaceChildren();$('rListaAnexosSeguros').replaceChildren();};
 function limparResultado(){
  acesso=null;
  $('resultado').classList.remove('show');
@@ -215,7 +217,9 @@ async function consultar(event){
    else documento(f);
   }
   $('rAnexosSeguros').hidden=!r.anexos?.length;
+  if(!document.getElementById('acompanhar').classList.contains('active')){limparResultado();return;}
   $('resultado').classList.add('show');
+  window.registrarResultadoConsultaV2?.();
   $('rAssunto').focus();
  }catch(e){
   avisar('erro',e.message);
